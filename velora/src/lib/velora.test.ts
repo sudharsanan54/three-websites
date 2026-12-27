@@ -1,0 +1,109 @@
+import Stripe from "stripe";
+import { beforeEach, describe, expect, it } from "vitest";
+import { adminConfig, checkPassword, issueToken, verifyToken } from "./admin-token";
+import { cartTotal, parseCart } from "./cart";
+import { createStore, StockError, type Store } from "./orders";
+import { getStripe, handleStripeEvent } from "./stripe";
+
+const line = (slug: string, strap: string, quantity: unknown = 1) => ({ slug, strap, quantity });
+
+describe("parseCart", () => {
+  it("merges duplicate lines and ignores prices sent by the browser", () => {
+    const cart = parseCart([{ ...line("meridian", "tan"), price: 1 }, line("meridian", "tan")])!;
+    expect(cart).toEqual([line("meridian", "tan", 2)]);
+    expect(cartTotal(cart)).toBe(2 * 18_500_000);
+  });
+  it.each([
+    ["unknown watch", [line("nope", "tan")]],
+    ["strap not offered", [line("meridian", "navy")]],
+    ["inherited key as strap", [line("meridian", "constructor")]],
+    ["negative quantity", [line("meridian", "tan", -1)]],
+    ["fractional quantity", [line("meridian", "tan", 0.5)]],
+    ["over the limit across lines", [line("meridian", "tan", 2), line("meridian", "tan", 1)]],
+    ["not an array", { length: 1 }],
+    ["null line", [null]],
+  ])("rejects %s", (_name, input) => expect(parseCart(input)).toBeNull());
+});
+
+describe("orders", () => {
+  let store: Store;
+  const vesper = parseCart([line("vesper", "navy", 2)])!; // 3 in stock
+  const total = cartTotal(vesper);
+  const event = (type: string, id: string, extra = {}) =>
+    ({
+      type,
+      data: {
+        object: {
+          client_reference_id: id, payment_status: "paid", amount_total: total,
+          currency: "inr", customer_details: { email: "a@example.com" }, ...extra,
+        },
+      },
+    }) as unknown as Stripe.Event;
+  beforeEach(() => {
+    store = createStore(":memory:");
+  });
+
+  it("refuses to oversell and leaves no half-made order", () => {
+    store.create(vesper, "pending");
+    expect(() => store.create(vesper, "pending")).toThrow(StockError);
+    expect(store.stock().vesper).toBe(1);
+    expect(store.list()).toHaveLength(1);
+  });
+  it("rolls back earlier lines when a later one is out of stock", () => {
+    store.setStock("vesper", 0);
+    expect(() => store.create([...parseCart([line("carmine", "black")])!, ...vesper], "pending")).toThrow();
+    expect(store.stock().carmine).toBe(8);
+  });
+  it("is paid once, even when the webhook repeats or expires late", () => {
+    const { id } = store.create(vesper, "pending");
+    handleStripeEvent(event("checkout.session.completed", id), store);
+    handleStripeEvent(event("checkout.session.completed", id), store);
+    handleStripeEvent(event("checkout.session.expired", id), store);
+    expect(store.get(id)).toMatchObject({ status: "paid", email: "a@example.com" });
+    expect(store.stock().vesper).toBe(1);
+  });
+  it("stays pending while a delayed payment is unpaid", () => {
+    const { id } = store.create(vesper, "pending");
+    handleStripeEvent(event("checkout.session.completed", id, { payment_status: "unpaid" }), store);
+    expect(store.get(id)?.status).toBe("pending");
+  });
+  it("sends mismatched amounts and payments after expiry to review", () => {
+    const a = store.create(vesper, "pending").id;
+    handleStripeEvent(event("checkout.session.completed", a, { amount_total: 100 }), store);
+    expect(store.get(a)?.status).toBe("review");
+    store.setStock("vesper", 2);
+    const b = store.create(vesper, "pending").id;
+    handleStripeEvent(event("checkout.session.expired", b), store);
+    handleStripeEvent(event("checkout.session.expired", b), store);
+    expect(store.stock().vesper).toBe(2);
+    handleStripeEvent(event("checkout.session.completed", b), store);
+    expect(store.get(b)?.status).toBe("review");
+  });
+  it("never marks a demo order paid or fulfilled", () => {
+    const { id } = store.create(vesper, "demo");
+    handleStripeEvent(event("checkout.session.completed", id), store);
+    store.fulfil(id);
+    expect(store.get(id)?.status).toBe("demo");
+  });
+});
+
+describe("keys and admin sessions", () => {
+  const config = { password: "correct horse battery", secret: "s".repeat(32) };
+  it("refuses live Stripe keys and treats no key as demo mode", () => {
+    expect(getStripe("")).toBeNull();
+    expect(() => getStripe("sk_live_x")).toThrow(/test-mode/);
+  });
+  it("keeps admin closed with missing or weak settings", () => {
+    expect(adminConfig({})).toBeNull();
+    expect(adminConfig({ ADMIN_PASSWORD: "short", ADMIN_SESSION_SECRET: config.secret })).toBeNull();
+  });
+  it("accepts only unexpired tokens signed with this secret", () => {
+    const token = issueToken(config, 0);
+    expect(verifyToken(token, config, 1)).toBe(true);
+    expect(verifyToken(token, config, 9 * 3_600_000)).toBe(false);
+    expect(verifyToken(token.replace(/^\d+/, "99999999999999"), config, 1)).toBe(false);
+    expect(verifyToken(token, { ...config, secret: "x".repeat(32) }, 1)).toBe(false);
+    expect(checkPassword("correct horse battery", config)).toBe(true);
+    expect(checkPassword("correct horse", config)).toBe(false);
+  });
+});
