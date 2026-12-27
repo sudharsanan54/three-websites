@@ -31,11 +31,13 @@ export function WatchFace({
   strap = watch.straps[0],
   hands = REST,
   className,
+  style,
 }: {
   watch: Watch;
   strap?: Strap;
   hands?: Hands;
   className?: string;
+  style?: React.CSSProperties;
 }) {
   const id = useId();
   const url = (name: string) => `url(#${id}${name})`;
@@ -55,6 +57,7 @@ export function WatchFace({
       role="img"
       aria-label={`${watch.name}: ${watch.line}, ${STRAPS[strap].label} strap`}
       className={className}
+      style={style}
     >
       <defs>
         <linearGradient id={`${id}metal`} x1="0" y1="0" x2="1" y2="1">

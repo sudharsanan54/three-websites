@@ -10,6 +10,7 @@ export function SignIn() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sentTo, setSentTo] = useState("");
+  const [on, setOn] = useState(false);
 
   async function submit(form: FormData) {
     const get = (k: string) => String(form.get(k) ?? "").trim();
@@ -31,42 +32,60 @@ export function SignIn() {
   }
 
   return (
-    <main className="grid flex-1 content-center gap-10 px-6 py-10 md:grid-cols-[1.2fr_1fr] md:items-center md:gap-16 md:px-[8vw]">
+    <main
+      data-live={on}
+      className="frame grid flex-1 gap-10 px-5 py-8 md:px-12 lg:grid-cols-[1fr_24rem] lg:items-center lg:gap-16"
+    >
       <div>
-        <h1 className="text-6xl font-bold tracking-tight md:text-8xl">Pulse</h1>
-        <p className="mt-5 max-w-[24ch] text-2xl leading-snug md:text-3xl">
-          Group chat that can show where everyone is.
-        </p>
-        <p className="mt-5 max-w-[46ch] border-l-4 border-live pl-4 leading-relaxed text-muted">
-          Your location is off. It stays off until you turn it on for one conversation, for a time
-          you choose, and you can stop at any moment.
+        <p className="text-2xl font-black">Pulse</p>
+        <h1 className="mt-6 max-w-[17ch] text-4xl font-black leading-[1.05] tracking-tight md:text-6xl">
+          Chat with your group. Show where you are only when you choose.
+        </h1>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-label="Try the location switch"
+          aria-describedby="switch-note"
+          onClick={() => setOn(!on)}
+          className="mt-10 block rounded-full text-[clamp(7rem,21vw,15rem)] leading-none"
+        >
+          <span className="switch" />
+        </button>
+        <p id="switch-note" className="mt-6 min-h-[4.5em] max-w-[44ch] text-lg leading-relaxed">
+          {on
+            ? "While you're sharing, all of Pulse turns this colour, so you can't forget it's on. It switches itself off when the time you picked runs out."
+            : "Your location stays off until you turn it on. Flip this switch to see what on looks like. It's only a demonstration and doesn't use your location."}
         </p>
       </div>
       {sentTo ? (
-        <p role="status" className="max-w-sm text-lg">
+        <p role="status" className="rounded-3xl bg-panel p-7 text-lg">
           Check {sentTo} for a confirmation link, then come back here to sign in.
         </p>
       ) : (
         <form
-          className="w-full max-w-sm space-y-4"
+          className="space-y-4 rounded-3xl bg-panel p-7"
           onSubmit={(e) => {
             e.preventDefault();
             void submit(new FormData(e.currentTarget));
           }}
         >
+          <h2 className="text-2xl font-extrabold">
+            {demo ? "Try it in this browser" : creating ? "Create an account" : "Sign in"}
+          </h2>
           {creating && (
-            <label className="block font-medium">
+            <label className="block font-semibold">
               Your name
               <input name="name" required maxLength={40} autoComplete="nickname" className="field mt-1" />
             </label>
           )}
           {!demo && (
             <>
-              <label className="block font-medium">
+              <label className="block font-semibold">
                 Email
-                <input name="email" type="email" required autoComplete="email" className="field mt-1" />
+                <input name="email" type="email" required autoComplete="email" spellCheck={false} className="field mt-1" />
               </label>
-              <label className="block font-medium">
+              <label className="block font-semibold">
                 Password
                 <input
                   name="password"
@@ -79,7 +98,7 @@ export function SignIn() {
               </label>
             </>
           )}
-          {error && <p role="alert" className="text-live">{error}</p>}
+          {error && <p role="alert" className="text-error">{error}</p>}
           <button className="btn btn-primary w-full" disabled={busy}>
             {demo ? "Enter demo" : creating ? "Create account" : "Sign in"}
           </button>

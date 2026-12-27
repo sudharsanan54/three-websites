@@ -5,6 +5,9 @@ export type Text = Record<Lang, string>;
 export const isLang = (v: string): v is Lang => (LANGS as readonly string[]).includes(v);
 
 export const ui = {
+  name: { en: "Namma Trichy", ta: "நம்ம திருச்சி" },
+  skip: { en: "Skip to content", ta: "உள்ளடக்கத்திற்குச் செல்" },
+  map: { en: "Map of places", ta: "இடங்களின் வரைபடம்" },
   places: { en: "Places", ta: "இடங்கள்" },
   timeline: { en: "Timeline", ta: "காலவரிசை" },
   myDay: { en: "My day", ta: "என் நாள்" },
@@ -45,8 +48,8 @@ export const ui = {
   mapOffline: { en: "Street map unavailable. The pins are still in the right places.", ta: "தெரு வரைபடம் கிடைக்கவில்லை. குறிகள் சரியான இடத்தில் உள்ளன." },
   mapFailed: { en: "This browser can't draw the map. Use the list instead.", ta: "இந்த உலாவியில் வரைபடம் இயங்கவில்லை. பட்டியலைப் பயன்படுத்துங்கள்." },
   footer: {
-    en: "Check opening hours and entry rules with each place before you go. The kolam patterns are drawn by code, one for each place.",
-    ta: "செல்வதற்கு முன் திறக்கும் நேரத்தையும் நுழைவு விதிகளையும் சரிபார்க்கவும். கோலங்கள் ஒவ்வொரு இடத்திற்கும் கணினி நிரலால் வரையப்பட்டவை.",
+    en: "Check opening hours and entry rules with each place before you go.",
+    ta: "செல்வதற்கு முன் திறக்கும் நேரத்தையும் நுழைவு விதிகளையும் சரிபார்க்கவும்.",
   },
   notFound: { en: "We can't find that page", ta: "அந்தப் பக்கம் கிடைக்கவில்லை" },
   kinds: {

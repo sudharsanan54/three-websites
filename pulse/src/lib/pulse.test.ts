@@ -48,7 +48,7 @@ describe("LocationSharer", () => {
   });
 
   it("throttles updates and sends the most recent position", async () => {
-    const save = vi.fn().mockResolvedValue(undefined);
+    const save = vi.fn().mockResolvedValue(true);
     const s = new LocationSharer(geo, save, vi.fn());
     s.start(15);
     at(1);
@@ -64,8 +64,8 @@ describe("LocationSharer", () => {
 
   it("writes 'off' last even when a position is still in flight", async () => {
     const order: string[] = [];
-    const save = vi.fn((share) => new Promise<void>((done) =>
-      setTimeout(() => { order.push(share ? "on" : "off"); done(); }, share ? 1000 : 1)));
+    const save = vi.fn((share) => new Promise<boolean>((done) =>
+      setTimeout(() => { order.push(share ? "on" : "off"); done(true); }, share ? 1000 : 1)));
     const s = new LocationSharer(geo, save, vi.fn());
     s.start(15);
     at(1);
@@ -78,17 +78,30 @@ describe("LocationSharer", () => {
     expect(geo.clearWatch).toHaveBeenCalledWith(7);
   });
 
+  it("stops, without writing, when it was stopped from another tab", async () => {
+    const save = vi.fn().mockResolvedValueOnce(true).mockResolvedValue(false);
+    const change = vi.fn();
+    new LocationSharer(geo, save, change).start(15);
+    at(1);
+    await vi.advanceTimersByTimeAsync(5000);
+    at(2);
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(save.mock.calls.map(([, renew]) => renew)).toEqual([false, true]);
+    expect(geo.clearWatch).toHaveBeenCalledWith(7);
+    expect(change.mock.lastCall?.[0]).toBeNull();
+  });
+
   it("stops itself when the time runs out", async () => {
-    const save = vi.fn().mockResolvedValue(undefined);
+    const save = vi.fn().mockResolvedValue(true);
     const change = vi.fn();
     new LocationSharer(geo, save, change).start(15);
     await vi.advanceTimersByTimeAsync(15 * 60_000);
-    expect(save).toHaveBeenLastCalledWith(null);
+    expect(save).toHaveBeenLastCalledWith(null, false);
     expect(change.mock.lastCall?.[0]).toBeNull();
   });
 
   it("stops on refusal but keeps trying when the signal drops", async () => {
-    const save = vi.fn().mockResolvedValue(undefined);
+    const save = vi.fn().mockResolvedValue(true);
     const change = vi.fn();
     new LocationSharer(geo, save, change).start(15);
     fail({ code: 2 } as GeolocationPositionError);

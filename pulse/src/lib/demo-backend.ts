@@ -150,9 +150,14 @@ export function createDemoBackend(): Backend {
     async shares(id) {
       return (read().shares[id] ?? []).filter((x) => Date.parse(x.expiresAt) > Date.now());
     },
-    async saveShare(id, share) {
+    async saveShare(id, share, renew) {
       const me = meId();
+      let saved = true;
       write((s) => {
+        if (renew && !s.shares[id]?.some((x) => x.userId === me && x.expiresAt === share?.expiresAt)) {
+          saved = false;
+          return;
+        }
         const others = (s.shares[id] ?? []).filter(
           (x) => x.userId !== me && Date.parse(x.expiresAt) > Date.now(),
         );
@@ -160,7 +165,8 @@ export function createDemoBackend(): Backend {
           ? [...others, { ...share, userId: me, updatedAt: new Date().toISOString() }]
           : others;
       });
-      emitAll({ type: "shares", conversationId: id });
+      if (saved) emitAll({ type: "shares", conversationId: id });
+      return saved;
     },
     open(id, on) {
       const userId = meId();

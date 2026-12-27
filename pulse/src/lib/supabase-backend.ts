@@ -143,7 +143,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         updatedAt: r.updated_at,
       }));
     },
-    async saveShare(id, share) {
+    async saveShare(id, share, renew) {
       const row = {
         lat: share?.lat ?? null,
         lng: share?.lng ?? null,
@@ -151,10 +151,20 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         expires_at: share?.expiresAt ?? null,
       };
       const keys = { conversation_id: id, user_id: requireMe().id };
+      if (share && renew) {
+        const { data, error } = await db
+          .from("location_shares")
+          .update(row)
+          .match({ ...keys, expires_at: share.expiresAt })
+          .select("user_id");
+        if (error) throw new Error(error.message);
+        return data.length > 0;
+      }
       const { error } = share
         ? await db.from("location_shares").upsert({ ...keys, ...row })
         : await db.from("location_shares").update(row).match(keys);
       if (error) throw new Error(error.message);
+      return true;
     },
 
     open(id, on) {

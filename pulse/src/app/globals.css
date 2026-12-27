@@ -2,17 +2,17 @@
 @import "maplibre-gl/dist/maplibre-gl.css";
 
 @theme inline {
-  --font-sans: var(--font-schibsted);
-  --color-paper: #f3f6f2;
+  --font-sans: var(--font-reddit);
+  --color-paper: #e4eaec;
   --color-panel: #ffffff;
-  --color-line: #d5ddd5;
-  --color-ink: #14211b;
-  --color-muted: #55645b;
-  --color-moss: #1d5a40;
-  --color-moss-soft: #dfebe2;
+  --color-line: #c3ced2;
+  --color-ink: #0f2129;
+  --color-muted: #4b5f68;
+  --color-petrol: #0c4a5c;
+  --color-petrol-soft: #d3e2e6;
+  --color-error: #a8201a;
   /* Reserved for one meaning: a location is being shared right now. */
-  --color-live: #c93a14;
-  --color-live-soft: #fde8e0;
+  --color-live: #ff8a1f;
 }
 
 body {
@@ -20,11 +20,25 @@ body {
   color: var(--color-ink);
 }
 
+h1,
+h2 {
+  text-wrap: balance;
+}
+
 :focus-visible {
-  outline: 2px solid var(--color-moss);
+  outline: 3px solid var(--color-ink);
   outline-offset: 2px;
 }
 
+button,
+label,
+summary {
+  touch-action: manipulation;
+}
+button:not(:disabled),
+summary {
+  cursor: pointer;
+}
 button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -32,34 +46,71 @@ button:disabled {
 
 @layer components {
   .field {
-    @apply w-full rounded-md border border-line bg-panel px-3 py-2.5 text-base;
+    @apply w-full rounded-xl border border-muted bg-panel px-3.5 py-2.5 text-base;
   }
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center rounded-md px-4 font-medium;
+    @apply inline-flex min-h-11 items-center justify-center rounded-xl px-4 font-semibold;
   }
   .btn-primary {
-    @apply bg-moss text-white hover:bg-ink;
+    @apply bg-petrol text-white hover:bg-ink;
   }
   .btn-quiet {
-    @apply border border-line bg-panel hover:border-moss;
+    @apply bg-petrol-soft text-ink hover:bg-line;
   }
-  .btn-live {
-    @apply bg-live text-white hover:bg-ink;
+}
+
+/* A light switch. Sized by font-size; the parent carries role="switch". */
+.switch {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 1.8em;
+  height: 1em;
+  border-radius: 1em;
+  background: var(--color-muted);
+  transition: background-color 0.2s;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  inset: 0.1em auto 0.1em 0.1em;
+  width: 0.8em;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+[aria-checked="true"] > .switch {
+  background: var(--color-ink);
+}
+[aria-checked="true"] > .switch::after {
+  transform: translateX(0.8em);
+  background: var(--color-live);
+}
+
+/* The whole frame changes colour while your location is on. */
+.frame {
+  transition: background-color 0.35s;
+}
+.frame[data-live="true"] {
+  background: var(--color-live);
+}
+@media (prefers-reduced-motion: reduce) {
+  .frame,
+  .switch,
+  .switch::after {
+    transition: none;
   }
 }
 
 .pin {
-  display: flex;
-  align-items: center;
-  gap: 6px;
   border: 2px solid #fff;
-  border-radius: 999px;
-  background: var(--color-live);
+  border-radius: 12px 12px 12px 0;
+  background: var(--color-petrol);
   color: #fff;
-  font: 600 13px var(--font-schibsted), sans-serif;
-  padding: 3px 10px;
-  box-shadow: 0 1px 4px rgb(20 33 27 / 0.35);
+  font: 700 14px var(--font-reddit), sans-serif;
+  padding: 4px 11px;
 }
 .pin[data-me="true"] {
-  background: var(--color-ink);
+  background: var(--color-live);
+  color: var(--color-ink);
 }

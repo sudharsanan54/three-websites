@@ -24,7 +24,7 @@ export default async function OrderPage({ params }: PageProps<"/order/[id]">) {
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">
       <AfterOrder status={order.status} />
-      <h1 className="font-display text-5xl">{title}</h1>
+      <h1 className="font-display text-5xl leading-tight md:text-6xl">{title}</h1>
       <p className="mt-4 text-lg">{body}</p>
       <ul className="mt-10 border-t border-line">
         {order.lines.map((l) => (

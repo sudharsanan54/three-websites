@@ -7,9 +7,9 @@ Checked on 27 December 2026 with Node 22.24 on Linux.
 | | Pulse | Velora | Namma Trichy |
 | --- | --- | --- | --- |
 | Lint, type check, production build | Yes | Yes | Yes |
-| Unit tests | 7 | 18 | 7 |
-| Database access rules on real Postgres | 28 checks | n/a | n/a |
-| Browser run against the production build | Two people chatting and sharing | Shop, webhooks, admin | Map, search, both languages |
+| Unit tests | 8 | 19 | 7 |
+| Database access rules on real Postgres | 30 checks | n/a | n/a |
+| Browser run against the production build | Two people chatting and sharing, reload, stopping from a second tab | Six dials at five window sizes, shop, forged webhook, admin | Map, search, day plan, both languages |
 
 The browser runs were one-off scripts and aren't in the repo. The unit tests and Pulse's database checks are.
 

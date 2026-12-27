@@ -45,8 +45,13 @@ select pg_temp.denied(format('insert into location_shares (conversation_id, user
 select pg_temp.denied(format('insert into location_shares (conversation_id, user_id, lat, lng, expires_at) values (%L, auth.uid(), 1, 1, now() + interval ''2 days'')', :'conv'), 'cannot share for longer than 8 hours');
 select pg_temp.denied(format('insert into location_shares (conversation_id, user_id, lat, lng) values (%L, auth.uid(), 1, 1)', :'conv'), 'cannot share without an expiry');
 select pg_temp.denied('select purge_expired_locations()', 'clients cannot run the purge');
+select now() + interval '1 hour' as expiry \gset
 insert into location_shares (conversation_id, user_id, lat, lng, expires_at)
-  values (:'conv', auth.uid(), 10.8, 78.7, now() + interval '1 hour');
+  values (:'conv', auth.uid(), 10.8, 78.7, :'expiry');
+with u as (update location_shares set lat = 10.8 where user_id = auth.uid() and expires_at = :'expiry' returning 1)
+  select pg_temp.ok((select count(*) = 1 from u), 'owner can renew a running share');
+with u as (update location_shares set lat = 9 where user_id = auth.uid() and expires_at = :'expiry'::timestamptz + interval '1 second' returning 1)
+  select pg_temp.ok((select count(*) = 0 from u), 'a stopped or replaced share cannot be renewed');
 
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
 select pg_temp.ok((select lat = 10.8 from location_shares), 'member sees a live share');

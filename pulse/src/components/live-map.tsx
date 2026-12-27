@@ -9,7 +9,7 @@ const STYLE = "https://tiles.openfreemap.org/styles/positron";
 const BLANK: maplibre.StyleSpecification = {
   version: 8,
   sources: {},
-  layers: [{ id: "bg", type: "background", paint: { "background-color": "#dfebe2" } }],
+  layers: [{ id: "bg", type: "background", paint: { "background-color": "#d3e2e6" } }],
 };
 
 export default function LiveMap({ pins }: { pins: Pin[] }) {
@@ -87,16 +87,16 @@ export default function LiveMap({ pins }: { pins: Pin[] }) {
     if (!map || !ids) return;
     const bounds = new maplibre.LngLatBounds();
     latest.current.forEach((p) => bounds.extend([p.lng, p.lat]));
-    map.fitBounds(bounds, { padding: 60, maxZoom: 15, duration: 0 });
+    map.fitBounds(bounds, { padding: { top: 80, left: 80, right: 80, bottom: Math.min(300, map.getContainer().clientHeight / 2) }, maxZoom: 15, duration: 0 });
   }, [map, ids]);
 
   return (
     <>
       {/* MapLibre's CSS sets position: relative on its container, so size it from a wrapper. */}
-      <div className="absolute inset-0">
+      <div role="region" aria-label="Map of shared locations" className="absolute inset-0">
         <div ref={box} className="h-full" />
       </div>
-      {note && <p className="absolute inset-x-2 bottom-2 rounded bg-panel/95 p-2 text-sm">{note}</p>}
+      {note && <p className="absolute left-3 right-14 top-3 rounded-xl bg-panel p-3 text-sm">{note}</p>}
     </>
   );
 }

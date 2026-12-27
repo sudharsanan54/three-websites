@@ -17,21 +17,25 @@ type Props = {
   onStart(minutes: number): void;
   onStop(): Promise<void>;
   onBack(): void;
+  noteShares(conversationId: string, shares: Share[]): void;
   onLeave(): Promise<void>;
 };
 
-export function ChatRoom({ me, conversation, onBack, onLeave, ...location }: Props) {
+export function ChatRoom({ me, conversation, onBack, onLeave, noteShares, ...location }: Props) {
   const { id } = conversation;
   const [messages, setMessages] = useState<Message[]>();
   const [members, setMembers] = useState<Profile[]>([]);
   const [online, setOnline] = useState<string[]>([]);
-  const [shares, setShares] = useState<Share[]>([]);
+  const [shares, setShares] = useState<Share[]>();
   const [typing, setTyping] = useState<string | null>(null);
   const [connected, setConnected] = useState(true);
   const [failed, setFailed] = useState<Set<string>>(new Set());
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
   const [showMap, setShowMap] = useState(false);
+  useEffect(() => {
+    if (shares) noteShares(id, shares);
+  }, [id, shares, noteShares]);
   const room = useRef<Room | null>(null);
   const lastTyping = useRef(0);
   const list = useRef<HTMLOListElement>(null);
@@ -115,27 +119,27 @@ export function ChatRoom({ me, conversation, onBack, onLeave, ...location }: Pro
   const others = online.filter((u) => u !== me.id && members.some((m) => m.id === u));
 
   return (
-    <div className="flex min-w-0 flex-1">
-      <main className={`${showMap ? "hidden lg:flex" : "flex"} min-w-0 flex-1 flex-col`}>
-        <header className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-4 py-3 md:px-6">
-          <button className="btn btn-quiet md:hidden" onClick={onBack}>
+    <div className="flex min-h-0 min-w-0 flex-1 gap-2.5">
+      <main className={`${showMap ? "hidden lg:flex" : "flex"} min-w-0 flex-1 flex-col bg-panel md:rounded-2xl lg:max-w-[32rem]`}>
+        <header className="flex items-center gap-2 border-b border-line px-3 py-3 md:px-5">
+          <button className="btn btn-quiet" onClick={onBack}>
             Back
           </button>
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-lg font-bold">{conversation.title}</h2>
+            <h1 className="truncate text-xl font-extrabold">{conversation.title}</h1>
             <p className="truncate text-sm text-muted">
               {others.length ? `${others.map(nameOf).join(", ")} online` : "No one else is online"}
             </p>
           </div>
           <button className="btn btn-quiet lg:hidden" onClick={() => setShowMap(true)}>
-            Map{shares.length > 0 && ` (${shares.length})`}
+            Map{!!shares?.length && ` (${shares.length})`}
           </button>
           <details className="relative">
             <summary className="btn btn-quiet cursor-pointer list-none">Details</summary>
-            <div className="absolute right-0 z-10 mt-2 w-72 space-y-3 rounded-md border border-line bg-panel p-4 shadow-lg">
+            <div className="absolute right-0 z-10 mt-2 w-72 space-y-4 rounded-2xl border border-muted bg-panel p-5">
               <p className="text-sm">
                 Invite code
-                <code className="mt-1 block select-all break-all rounded bg-paper p-2 text-base">
+                <code className="mt-1 block select-all break-all rounded-lg bg-paper p-2.5 text-base">
                   {conversation.inviteCode}
                 </code>
                 <span className="text-muted">Anyone with this code can join and read the history.</span>
@@ -145,8 +149,11 @@ export function ChatRoom({ me, conversation, onBack, onLeave, ...location }: Pro
                 <span className="block text-muted">{members.map((m) => m.name).join(", ")}</span>
               </p>
               <button
-                className="btn w-full border border-live text-live"
-                onClick={() => onLeave().catch((e: Error) => setError(e.message))}
+                className="btn w-full border border-error text-error"
+                onClick={() => {
+                  if (confirm(`Leave ${conversation.title}? You'll need the invite code to come back.`))
+                    onLeave().catch((e: Error) => setError(e.message));
+                }}
               >
                 Leave conversation
               </button>
@@ -155,7 +162,7 @@ export function ChatRoom({ me, conversation, onBack, onLeave, ...location }: Pro
         </header>
 
         {(!connected || error) && (
-          <p role="alert" className="bg-live-soft px-6 py-2 text-sm">
+          <p role="alert" className="bg-error px-5 py-2 text-sm text-white">
             {error || "Connection lost. Reconnecting…"}
           </p>
         )}
@@ -164,7 +171,7 @@ export function ChatRoom({ me, conversation, onBack, onLeave, ...location }: Pro
           ref={list}
           aria-live="polite"
           aria-label="Messages"
-          className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 md:px-5"
           onScroll={(e) => {
             const el = e.currentTarget;
             pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
@@ -185,12 +192,12 @@ export function ChatRoom({ me, conversation, onBack, onLeave, ...location }: Pro
                   </p>
                 )}
                 <p
-                  className={`max-w-[min(85%,38rem)] whitespace-pre-wrap break-words rounded-lg px-3.5 py-2 leading-relaxed ${mine ? "bg-moss text-white" : "bg-panel ring-1 ring-line"}`}
+                  className={`max-w-[min(85%,38rem)] whitespace-pre-wrap break-words rounded-2xl px-4 py-2 leading-relaxed ${mine ? "rounded-br-sm bg-petrol text-white" : "rounded-bl-sm bg-paper"}`}
                 >
                   {m.body}
                 </p>
                 {failed.has(m.id) && (
-                  <button className="py-1 text-sm text-live underline" onClick={() => void send(m)}>
+                  <button className="py-1 text-sm text-error underline" onClick={() => void send(m)}>
                     Not sent. Try again
                   </button>
                 )}
@@ -199,11 +206,11 @@ export function ChatRoom({ me, conversation, onBack, onLeave, ...location }: Pro
           })}
         </ol>
 
-        <p className="h-6 px-6 text-sm text-muted" aria-live="polite">
+        <p className="h-6 px-5 text-sm text-muted" aria-live="polite">
           {typing && `${nameOf(typing)} is typing…`}
         </p>
         <form
-          className="flex items-end gap-2 px-4 pb-4 md:px-6"
+          className="flex items-end gap-2 px-3 pb-3 md:px-5 md:pb-5"
           onSubmit={(e) => {
             e.preventDefault();
             submit();
@@ -211,6 +218,8 @@ export function ChatRoom({ me, conversation, onBack, onLeave, ...location }: Pro
         >
           <textarea
             aria-label="Message"
+            name="message"
+            autoComplete="off"
             placeholder="Write a message"
             rows={1}
             maxLength={4000}
@@ -226,7 +235,7 @@ export function ChatRoom({ me, conversation, onBack, onLeave, ...location }: Pro
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
-                submit();
+                if (!e.repeat) submit();
               }
             }}
           />
@@ -240,7 +249,7 @@ export function ChatRoom({ me, conversation, onBack, onLeave, ...location }: Pro
         className={showMap ? "flex" : "hidden lg:flex"}
         me={me}
         conversationId={id}
-        shares={shares}
+        shares={shares ?? []}
         nameOf={nameOf}
         onClose={() => setShowMap(false)}
       />

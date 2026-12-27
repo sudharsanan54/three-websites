@@ -131,3 +131,13 @@ const inr = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 0,
 });
 export const formatPrice = (paise: number) => inr.format(paise / 100);
+
+/** Style for a `.dial` screen: the dial colour, and whichever text colour reads on it. */
+export function dialStyle(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const light = r * 0.299 + g * 0.587 + b * 0.114 < 120;
+  return {
+    "data-on": light ? "light" : "dark",
+    style: { "--dial": hex, "--on": light ? "#ffffff" : "#14181a" } as React.CSSProperties,
+  };
+}

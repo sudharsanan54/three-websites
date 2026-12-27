@@ -29,10 +29,10 @@ There is no root package, so run every command inside an app folder.
 
 ### Pulse
 
-![Pulse: a conversation beside a street map showing one shared location](docs/images/pulse.jpg)
+![Pulse: the whole frame turns orange while your location is shared, with a chat beside a street map](docs/images/pulse.jpg)
 
 - Conversations you join with an invite code, with online status and typing indicators
-- Location sharing for 15 minutes, 1 hour or 8 hours, with a Stop button always in view
+- Location sharing for 15 minutes, 1 hour or 8 hours, with an orange frame and a Stop button in view the whole time
 - Supabase for accounts, messages and realtime, with row-level security on every table
 
 Without keys it runs in **demo mode**: data stays in your browser, and two tabs act as two people.
@@ -41,9 +41,10 @@ Without keys it runs in **demo mode**: data stays in your browser, and two tabs 
 
 ### Velora
 
-![Velora home page: a green watch showing the current time](docs/images/velora.jpg)
+![Velora home page: a large green watch on a page of the same green](docs/images/velora.jpg)
 
-- Six watches drawn in code, with a choice of straps, a bag and stock limits
+- Six watches drawn in code and set to your time; the page takes the colour of the dial you pick
+- A true-to-scale comparison, a choice of straps, a bag and stock limits
 - Stripe Checkout in test mode; only a signed webhook can mark an order paid
 - Admin area for orders and stock
 
@@ -53,10 +54,11 @@ Without a Stripe key it places **demo orders**, labelled as such, and takes no p
 
 ### Namma Trichy
 
-![Namma Trichy: a map of the city with Srirangam selected](docs/images/namma-trichy.jpg)
+![Namma Trichy: a yellow station board above a map with Srirangam selected](docs/images/namma-trichy.jpg)
 
+- Headings like Tamil Nadu station boards, always in English and Tamil
 - Nine places on a map, with search and filters
-- A timeline from the 3rd century BCE to 1994
+- A timeline from the 3rd century BCE to 1994, drawn as a railway line
 - A day planner that puts nearby stops together
 - A source link on every fact, with labels for traditions and disagreements
 
@@ -107,7 +109,7 @@ three-websites/
 │   └── src/lib/               catalogue, orders, Stripe
 ├── namma-trichy/
 │   ├── src/app/[lang]/        pages in English and Tamil
-│   ├── src/components/        map, planner, kolam patterns
+│   ├── src/components/        map, planner, station boards
 │   └── src/data/              places, timeline and sources
 ├── docs/images/               screenshots for this page
 ├── .claude/skills/            instructions for Claude Code
