@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Three independent Next.js 16 apps (TypeScript, Tailwind 4, npm): `pulse`, `velora`, `namma-trichy`. There is no root package or workspace; run every command inside an app folder. Don't scaffold anything at the root.
 
-Each app's README covers setup, modes and limits. `BUILD_STATUS.md` lists what is untested; update it when that changes.
+Each app's README covers setup, modes and limits. `BUILD_STATUS.md` lists what is untested; update it when that changes. Skills in `.claude/skills` cover the recurring jobs; keep them and the root README in step with the code.
 
 ## Commands
 
