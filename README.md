@@ -129,12 +129,30 @@ In all three, set the app's folder as the project root on the host.
 
 Claude Code picks these skills up automatically. You can also run one by typing its name.
 
+Written for this project:
+
 | Skill | Use it to |
 | --- | --- |
 | [`/check-apps`](.claude/skills/check-apps/SKILL.md) | Run every check before committing |
 | [`/edit-trichy-content`](.claude/skills/edit-trichy-content/SKILL.md) | Add or change places, facts and Tamil text |
 | [`/change-pulse-database`](.claude/skills/change-pulse-database/SKILL.md) | Change Pulse's tables or access rules safely |
 | [`/edit-velora-catalogue`](.claude/skills/edit-velora-catalogue/SKILL.md) | Add or change watches, prices and stock |
+
+From well-known public repositories ([sources, versions and licences](.claude/skills/THIRD_PARTY.md)):
+
+| Skill | Use it to |
+| --- | --- |
+| [`/ponytail`](.claude/skills/ponytail/SKILL.md) | Keep code changes as small as possible. Say "normal mode" to turn it off |
+| [`/ponytail-review`](.claude/skills/ponytail-review/SKILL.md) | Review a change for bugs, risk and unneeded code |
+| [`/ui-ux-pro-max`](.claude/skills/ui-ux-pro-max/SKILL.md) | Look up UI and UX guidance, colours and fonts. Needs Python 3 |
+| [`/frontend-design`](.claude/skills/frontend-design/SKILL.md) | Plan a distinctive look for new pages |
+| [`/web-design-guidelines`](.claude/skills/web-design-guidelines/SKILL.md) | Check pages for accessibility and interface problems |
+| [`/vercel-react-best-practices`](.claude/skills/vercel-react-best-practices/SKILL.md) | Keep React and Next.js code fast |
+| [`/supabase`](.claude/skills/supabase/SKILL.md) | Work with Supabase safely (Pulse) |
+| [`/supabase-postgres-best-practices`](.claude/skills/supabase-postgres-best-practices/SKILL.md) | Write good Postgres tables, queries and access rules (Pulse) |
+| [`/stripe-best-practices`](.claude/skills/stripe-best-practices/SKILL.md) | Follow Stripe's current advice (Velora) |
+| [`/systematic-debugging`](.claude/skills/systematic-debugging/SKILL.md) | Find the cause of a bug before fixing it |
+| [`/verification-before-completion`](.claude/skills/verification-before-completion/SKILL.md) | Run the checks before saying something works |
 
 ## Troubleshooting
 
@@ -148,4 +166,4 @@ Claude Code picks these skills up automatically. You can also run one by typing 
 
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, served by [OpenFreeMap](https://openfreemap.org) and drawn with [MapLibre](https://maplibre.org). City facts come from Wikipedia and the Tiruchirappalli City Corporation, linked on each page.
 
-No licence has been chosen for this code, so others don't have permission to reuse it by default.
+No licence has been chosen for this code, so others don't have permission to reuse it by default. The third-party skills keep [their own licences](.claude/skills/THIRD_PARTY.md).

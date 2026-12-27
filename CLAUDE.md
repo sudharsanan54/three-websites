@@ -8,6 +8,12 @@ Three independent Next.js 16 apps (TypeScript, Tailwind 4, npm): `pulse`, `velor
 
 Each app's README covers setup, modes and limits. `BUILD_STATUS.md` lists what is untested; update it when that changes. Skills in `.claude/skills` cover the recurring jobs; keep them and the root README in step with the code.
 
+Some skills are third-party copies, listed in `.claude/skills/THIRD_PARTY.md`. Where one conflicts with this file, a project skill or an app's existing design, the project wins. In particular:
+
+- Keep each app's current look, sentence-case headings and Velora's test-mode-only rule unless the user asks for a change.
+- Pulse uses hand-written migrations; follow `change-pulse-database`.
+- Don't post feedback, issues or project details to a skill's maintainers unless the user asks.
+
 ## Commands
 
 ```sh
