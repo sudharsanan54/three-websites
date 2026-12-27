@@ -33,6 +33,6 @@ Location privacy is enforced in three places:
 - **Database:** members see only unexpired shares, a share needs an expiry of at most 8 hours, and leaving a conversation deletes it.
 - **Realtime:** stopping blanks the row instead of deleting it, because Supabase doesn't apply RLS to DELETE events.
 
-Reloading the page ends updates, but the last position stays visible until it expires or you press Stop. The panel tells you when that is the case.
+Reloading the page ends updates, but the last position stays visible until it expires or you press Stop. The orange bar tells you when that is the case. Pressing Stop in one tab or device also ends sharing in the others, at their next position update.
 
 Map tiles come from OpenFreeMap, so its servers see which area is being viewed.

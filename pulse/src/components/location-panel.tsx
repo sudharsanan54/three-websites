@@ -47,18 +47,28 @@ export function LocationPanel({
   // A row of mine with no sharer in this tab came from another tab or an earlier visit.
   const elsewhere = !here && active.some((s) => s.userId === me.id);
 
+  const on = here || elsewhere;
+
+  async function toggle() {
+    setError("");
+    if (!on) return onStart(minutes);
+    try {
+      if (here) await onStop();
+      else await getBackend().saveShare(conversationId, null);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
   return (
     <section
       aria-label="Live locations"
-      className={`${className} w-full flex-col border-l border-line bg-panel lg:w-[24rem]`}
+      className={`${className} relative min-w-0 flex-1 flex-col overflow-hidden bg-petrol-soft md:rounded-2xl`}
     >
-      <div className="flex items-center justify-between px-5 pt-4 lg:hidden">
-        <h2 className="text-lg font-bold">Live locations</h2>
-        <button className="btn btn-quiet" onClick={onClose}>
-          Back to chat
-        </button>
-      </div>
-      <div className="relative m-4 min-h-56 flex-1 overflow-hidden rounded-md border border-line bg-moss-soft">
+      <button className="btn m-3 shrink-0 self-start bg-panel lg:hidden" onClick={onClose}>
+        Back to chat
+      </button>
+      <div className="relative min-h-0 flex-1">
         {active.length ? (
           <LiveMap
             pins={active.map((s) => ({
@@ -70,82 +80,74 @@ export function LocationPanel({
             }))}
           />
         ) : (
-          <p className="grid h-full place-items-center p-8 text-center text-muted">
-            No one is sharing a location in this conversation.
-          </p>
+          <div className="flex h-full flex-col justify-center px-6 lg:pb-40 lg:pl-16">
+            <h2 className="max-w-[14ch] text-4xl font-black leading-[1.05] tracking-tight xl:text-6xl">
+              Nobody is on the map.
+            </h2>
+            <p className="mt-4 max-w-[38ch] text-lg">
+              When someone in this conversation turns their location on, they appear here.
+            </p>
+          </div>
         )}
       </div>
-      {active.length > 0 && (
-        <ul className="px-5 text-sm">
-          {active.map((s) => (
-            <li key={s.userId} className="flex justify-between gap-3 border-b border-line py-2">
-              <span className="font-medium">{s.userId === me.id ? "You" : nameOf(s.userId)}</span>
-              <span className="text-right text-muted">
-                {ago(s.updatedAt, now)}, within {Math.max(1, Math.round(s.accuracy))} m
-                <br />
-                {timeLeft(s.expiresAt, now)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="space-y-3 p-5">
-        {(locationNote || error) && (
-          <p role="alert" className="text-sm text-live">{error || locationNote}</p>
+      <div className="max-h-[60%] shrink-0 space-y-4 overflow-y-auto bg-panel p-5 lg:absolute lg:bottom-4 lg:left-4 lg:w-[25rem] lg:rounded-2xl">
+        {active.length > 0 && (
+          <ul className="space-y-2">
+            {active.map((s) => (
+              <li key={s.userId} className="flex justify-between gap-3">
+                <span className="min-w-0 truncate font-bold">{s.userId === me.id ? "You" : nameOf(s.userId)}</span>
+                <span className="shrink-0 text-right text-sm tabular-nums text-muted">
+                  {ago(s.updatedAt, now)}, within {Math.max(1, Math.round(s.accuracy))}&nbsp;m
+                  <br />
+                  {timeLeft(s.expiresAt, now)}
+                </span>
+              </li>
+            ))}
+          </ul>
         )}
-        {here || elsewhere ? (
-          <>
-            {elsewhere && (
-              <p className="text-sm">
-                Your location is still on here, from another tab or an earlier visit.
-              </p>
-            )}
-            <button
-              className="btn btn-live w-full"
-              onClick={async () => {
-                setError("");
-                try {
-                  if (here) await onStop();
-                  else await getBackend().saveShare(conversationId, null);
-                } catch (e) {
-                  setError((e as Error).message);
-                }
-              }}
-            >
-              Stop sharing
-            </button>
-          </>
-        ) : sharing ? (
-          <p className="text-sm text-muted">
-            You&apos;re sharing in another conversation. Stop that first to share here.
-          </p>
+        {(locationNote || error) && (
+          <p role="alert" className="text-error">{error || locationNote}</p>
+        )}
+        {sharing && !here ? (
+          <p>You&apos;re sharing in another conversation. Stop that first to share here.</p>
         ) : (
           <>
-            <p className="text-sm">
-              <strong>Your location is off.</strong> If you turn it on, everyone in this
-              conversation sees it until the time runs out or you stop.
-            </p>
-            <fieldset className="flex gap-2">
-              <legend className="sr-only">How long to share</legend>
-              {DURATIONS.map((d) => (
-                <label
-                  key={d.minutes}
-                  className="btn flex-1 cursor-pointer border border-line px-2 text-sm has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-moss"
-                >
-                  <input
-                    type="radio"
-                    name="duration"
-                    className="sr-only"
-                    checked={minutes === d.minutes}
-                    onChange={() => setMinutes(d.minutes)}
-                  />
-                  {d.label}
-                </label>
-              ))}
-            </fieldset>
-            <button className="btn btn-primary w-full" onClick={() => onStart(minutes)}>
+            {!on && (
+              <fieldset className="flex gap-1 rounded-xl bg-paper p-1">
+                <legend className="sr-only">How long to share</legend>
+                {DURATIONS.map((d) => (
+                  <label
+                    key={d.minutes}
+                    className="flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-lg font-semibold has-checked:bg-panel has-checked:ring-2 has-checked:ring-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2"
+                  >
+                    <input
+                      type="radio"
+                      name="duration"
+                      className="sr-only"
+                      checked={minutes === d.minutes}
+                      onChange={() => setMinutes(d.minutes)}
+                    />
+                    {d.label}
+                  </label>
+                ))}
+              </fieldset>
+            )}
+            <button
+              role="switch"
+              aria-checked={on}
+              onClick={toggle}
+              className="flex min-h-14 w-full items-center justify-between gap-4 rounded-xl text-left text-xl font-extrabold aria-checked:bg-live aria-checked:px-4"
+            >
               Share my location
+              <span className="switch text-4xl" />
             </button>
+            <p className="text-sm text-muted">
+              {elsewhere
+                ? "Still on from another tab or an earlier visit. Switch it off here."
+                : on
+                  ? "Everyone in this conversation can see where you are."
+                  : "Off. If you turn it on, everyone in this conversation sees where you are until the time runs out or you stop."}
+            </p>
           </>
         )}
       </div>

@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Watch } from "@/lib/catalogue";
+import type { Strap, Watch } from "@/lib/catalogue";
 import { WatchFace, type Hands } from "./watch-face";
 
 /** A watch showing the visitor's actual time. Ticks once a second. */
-export function LiveWatch({ watch, className }: { watch: Watch; className?: string }) {
+export function LiveWatch({ watch, ...rest }: { watch: Watch; strap?: Strap; className?: string; style?: React.CSSProperties }) {
   const [hands, setHands] = useState<Hands>();
   useEffect(() => {
     const tick = () => {
@@ -21,5 +21,5 @@ export function LiveWatch({ watch, className }: { watch: Watch; className?: stri
       clearInterval(id);
     };
   }, []);
-  return <WatchFace watch={watch} hands={hands} className={className} />;
+  return <WatchFace watch={watch} hands={hands} {...rest} />;
 }

@@ -2,6 +2,7 @@ import Stripe from "stripe";
 import { beforeEach, describe, expect, it } from "vitest";
 import { adminConfig, checkPassword, issueToken, verifyToken } from "./admin-token";
 import { cartTotal, parseCart } from "./cart";
+import { WATCHES, dialStyle } from "./catalogue";
 import { createStore, StockError, type Store } from "./orders";
 import { getStripe, handleStripeEvent } from "./stripe";
 
@@ -106,4 +107,19 @@ describe("keys and admin sessions", () => {
     expect(checkPassword("correct horse battery", config)).toBe(true);
     expect(checkPassword("correct horse", config)).toBe(false);
   });
+});
+
+it("text on every dial colour is readable", () => {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  for (const { slug, dial } of WATCHES) {
+    const on = (dialStyle(dial).style as Record<string, string>)["--on"];
+    const [hi, lo] = [luminance(dial), luminance(on)].sort((a, b) => b - a);
+    expect((hi + 0.05) / (lo + 0.05), slug).toBeGreaterThanOrEqual(4.5);
+  }
 });

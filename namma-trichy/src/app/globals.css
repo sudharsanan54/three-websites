@@ -2,71 +2,131 @@
 @import "maplibre-gl/dist/maplibre-gl.css";
 
 @theme inline {
-  --font-sans: var(--font-anek-latin), var(--font-anek-tamil), sans-serif;
-  --color-ink: #1c1a18;
-  --color-muted: #5e5a55;
-  --color-line: #d9d6d1;
-  --color-kaavi: #a5281b;
-  --color-river: #0e6464;
-  --color-river-soft: #e3efed;
-  --color-turmeric: #f4b83a;
+  /* Hind Madurai draws Tamil and Latin as one family. */
+  --font-sans: var(--font-hind), sans-serif;
+  --color-ink: #17150f;
+  --color-muted: #5a564b;
+  --color-line: #cfccc0;
+  --color-platform: #eeede6;
+  --color-board: #ffd000;
+  --color-rail: #14487a;
 }
 
 body {
-  background: #fff;
+  background: var(--color-platform);
   color: var(--color-ink);
 }
 :lang(ta) {
   line-break: auto;
   overflow-wrap: anywhere;
 }
+h1,
+h2 {
+  text-wrap: balance;
+}
 :focus-visible {
-  outline: 3px solid var(--color-river);
+  outline: 3px solid var(--color-rail);
   outline-offset: 2px;
 }
-
-/* The red and white stripes painted on Tamil temple walls. */
-.kaavi {
-  background: repeating-linear-gradient(90deg, var(--color-kaavi) 0 22px, #fff 22px 44px);
+button,
+a {
+  touch-action: manipulation;
+}
+button {
+  cursor: pointer;
 }
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center px-5 font-semibold;
+    @apply inline-flex min-h-12 items-center justify-center rounded-md px-5 font-semibold;
   }
   .btn-fill {
-    @apply bg-river text-white hover:bg-ink;
+    @apply bg-ink text-white hover:bg-rail;
   }
   .btn-line {
-    @apply border border-ink bg-white hover:bg-river-soft;
+    @apply border-2 border-ink hover:bg-white;
   }
+  .link {
+    @apply text-rail underline underline-offset-4 hover:text-ink;
+  }
+}
+
+/* A railway station name board: yellow plate, two posts, standing on the platform edge. */
+.board {
+  position: relative;
+  margin-bottom: 3.5rem;
+  border: 5px solid var(--color-ink);
+  border-radius: 1.25rem;
+  background: var(--color-board);
+}
+.board::before,
+.board::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 5px);
+  width: 1rem;
+  height: 3.5rem;
+  background: var(--color-ink);
+}
+.board::before {
+  left: 12%;
+}
+.board::after {
+  right: 12%;
+}
+
+/* Two rails on sleepers, running down the left of a list. */
+.track {
+  --rail: linear-gradient(var(--color-ink) 0 0) no-repeat;
+  background:
+    var(--rail) 14px 0 / 4px 100%,
+    var(--rail) 34px 0 / 4px 100%,
+    repeating-linear-gradient(#a39c89 0 9px, transparent 9px 27px) 4px 0 / 44px 100% no-repeat;
+}
+.track > li {
+  position: relative;
+  padding-left: 5rem;
+}
+.track > li::before {
+  content: attr(data-stop);
+  position: absolute;
+  left: 6px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-board);
+  font-weight: 700;
+  line-height: 1;
 }
 
 .pin {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  cursor: pointer;
+  width: 36px;
+  height: 36px;
 }
 .pin i {
-  width: 18px;
-  height: 18px;
-  border: 3px solid #fff;
+  width: 20px;
+  height: 20px;
+  border: 4px solid var(--color-ink);
   border-radius: 50%;
-  background: var(--color-kaavi);
-  box-shadow: 0 0 0 1.5px var(--color-kaavi);
+  background: var(--color-board);
 }
 .pin span {
   position: absolute;
-  left: 30px;
+  left: 32px;
   display: none;
   white-space: nowrap;
-  background: var(--color-ink);
-  color: #fff;
-  font: 600 14px/1 var(--font-anek-latin), var(--font-anek-tamil), sans-serif;
-  padding: 6px 9px 4px;
+  border: 2px solid var(--color-ink);
+  border-radius: 6px;
+  background: var(--color-board);
+  color: var(--color-ink);
+  font: 700 14px/1.2 var(--font-hind), sans-serif;
+  padding: 4px 9px 2px;
 }
 .pin:hover,
 .pin:focus-visible,
@@ -79,5 +139,5 @@ body {
   display: block;
 }
 .pin[data-selected="true"] i {
-  background: var(--color-turmeric);
+  background: var(--color-ink);
 }

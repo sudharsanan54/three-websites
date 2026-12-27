@@ -34,7 +34,7 @@ export function CartView({ demo, cancelled }: { demo: boolean; cancelled: boolea
   if (!lines.length)
     return (
       <div className="px-5 py-16 md:px-10">
-        <h1 className="font-display text-5xl">Your bag is empty</h1>
+        <h1 className="font-display text-5xl md:text-7xl">Your bag is empty</h1>
         <Link href="/#watches" className="btn mt-8">See the watches</Link>
       </div>
     );
@@ -42,7 +42,7 @@ export function CartView({ demo, cancelled }: { demo: boolean; cancelled: boolea
   return (
     <div className="grid gap-12 px-5 py-12 md:px-10 lg:grid-cols-[1fr_24rem]">
       <div>
-        <h1 className="font-display text-5xl">Bag</h1>
+        <h1 className="font-display text-5xl md:text-7xl">Bag</h1>
         {cancelled && (
           <p role="status" className="mt-4">You left checkout before paying. Your bag is as you left it.</p>
         )}
@@ -51,9 +51,11 @@ export function CartView({ demo, cancelled }: { demo: boolean; cancelled: boolea
             const watch = findWatch(l.slug)!;
             return (
               <li key={l.slug + l.strap} className="flex items-center gap-5 border-b border-line py-5">
-                <WatchFace watch={watch} strap={l.strap} className="h-32 w-auto shrink-0" />
+                <div className="grid h-40 w-28 shrink-0 place-items-center overflow-hidden sm:w-40" style={{ background: watch.dial }}>
+                  <WatchFace watch={watch} strap={l.strap} className="h-44" />
+                </div>
                 <div className="min-w-0 flex-1">
-                  <Link href={`/watches/${l.slug}`} className="font-display text-2xl hover:underline">{watch.name}</Link>
+                  <Link href={`/watches/${l.slug}`} className="font-display text-3xl hover:underline">{watch.name}</Link>
                   <p className="text-muted">{STRAPS[l.strap].label}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-4">
                     <label>
@@ -83,7 +85,7 @@ export function CartView({ demo, cancelled }: { demo: boolean; cancelled: boolea
             ? "Stripe isn't connected, so this places a demo order. You won't be asked for a card."
             : "Stripe test mode. Pay with card 4242 4242 4242 4242, any future date and any CVC."}
         </p>
-        {error && <p role="alert" className="border-l-4 border-ink pl-3">{error}</p>}
+        {error && <p role="alert" className="border-2 border-ink p-3">{error}</p>}
         <button className="btn w-full" disabled={busy} onClick={checkout}>
           {busy ? "One moment…" : demo ? "Place demo order" : "Go to test checkout"}
         </button>

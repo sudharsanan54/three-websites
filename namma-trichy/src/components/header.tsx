@@ -16,19 +16,18 @@ export function Header({ lang }: { lang: Lang }) {
   ];
   return (
     <header>
-      <div className="kaavi h-3" />
       <div className="flex flex-wrap items-center gap-x-7 px-5 py-3 md:px-10">
         <Link href={`/${lang}`} className="py-2 text-xl font-bold">
-          {lang === "ta" ? "நம்ம திருச்சி" : "Namma Trichy"}
+          {ui.name[lang]}
         </Link>
         <nav className="order-last flex w-full flex-wrap items-center gap-x-5 md:order-none md:ml-auto md:w-auto md:gap-x-7">
           {links.map(([href, label]) => (
-            <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className="py-2.5 decoration-kaavi decoration-2 underline-offset-8 hover:underline aria-[current=page]:underline">
+            <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className="py-2.5 decoration-ink decoration-4 underline-offset-8 hover:underline aria-[current=page]:underline">
               {label}
             </Link>
           ))}
         </nav>
-        <Link href={path.replace(/^\/(en|ta)/, `/${other}`)} lang={other} hrefLang={other} className="ml-auto py-2.5 font-semibold text-kaavi md:ml-0">
+        <Link href={path.replace(/^\/(en|ta)/, `/${other}`)} lang={other} hrefLang={other} className="ml-auto py-2.5 font-semibold text-rail underline underline-offset-4 md:ml-0">
           {other === "ta" ? "தமிழ்" : "English"}
         </Link>
       </div>

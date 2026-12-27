@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getBackend } from "@/lib/backend";
 import { LocationSharer, type SharerState } from "@/lib/location-sharer";
 import { timeLeft } from "@/lib/messages";
-import type { Conversation, Profile } from "@/lib/types";
+import type { Conversation, Profile, Share } from "@/lib/types";
 import { ChatRoom } from "./chat-room";
 import { SignIn } from "./sign-in";
 import { useNow } from "./use-now";
@@ -20,7 +20,7 @@ export function PulseApp() {
   return (
     <div className="flex h-dvh flex-col">
       {getBackend().mode === "demo" && (
-        <p className="border-b border-line bg-moss-soft px-4 py-2 text-sm">
+        <p className="bg-petrol px-4 py-2 text-sm text-white">
           <strong>Demo mode.</strong> Supabase isn&apos;t connected, so everything stays in this
           browser. Open a second tab to chat as someone else.
         </p>
@@ -37,6 +37,8 @@ function Workspace({ me }: { me: Profile }) {
   const [error, setError] = useState("");
   const [sharing, setSharing] = useState<Sharing | null>(null);
   const [locationNote, setLocationNote] = useState("");
+  // My position, still visible in a conversation because of another tab or an earlier visit.
+  const [leftover, setLeftover] = useState<{ conversationId: string; expiresAt: string } | null>(null);
   const sharer = useRef<LocationSharer | null>(null);
   const now = useNow();
 
@@ -49,12 +51,24 @@ function Workspace({ me }: { me: Profile }) {
     }
   }
 
+  const noteShares = useCallback(
+    (conversationId: string, shares: Share[]) => {
+      const mine = shares.find((s) => s.userId === me.id);
+      setLeftover((l) =>
+        mine ? { conversationId, expiresAt: mine.expiresAt } : l?.conversationId === conversationId ? null : l,
+      );
+    },
+    [me.id],
+  );
+
   useEffect(() => {
-    getBackend()
-      .conversations()
-      .then(setConversations, (e: Error) => setError(e.message));
+    (async () => {
+      const list = await getBackend().conversations();
+      setConversations(list);
+      await Promise.all(list.map(async (c) => noteShares(c.id, await getBackend().shares(c.id))));
+    })().catch((e: Error) => setError(e.message));
     return () => void sharer.current?.stop();
-  }, []);
+  }, [noteShares]);
 
   function startSharing(conversationId: string, minutes: number) {
     setLocationNote("");
@@ -64,113 +78,127 @@ function Workspace({ me }: { me: Profile }) {
     }
     sharer.current = new LocationSharer(
       navigator.geolocation,
-      (share) => backend.saveShare(conversationId, share),
+      (share, renew) => backend.saveShare(conversationId, share, renew),
       (state, note) => {
         setSharing(state && { ...state, conversationId });
+        if (!state) setLeftover(null);
         setLocationNote(note ?? "");
       },
     );
     sharer.current.start(minutes);
   }
-  const stopSharing = async () => sharer.current?.stop();
+  async function stopSharing() {
+    await sharer.current?.stop();
+    if (!left) return;
+    try {
+      await backend.saveShare(left.conversationId, null);
+      setLeftover(null);
+    } catch (e) {
+      setLocationNote((e as Error).message);
+    }
+  }
 
+  const left = !sharing && leftover && Date.parse(leftover.expiresAt) > now ? leftover : null;
+  const visible = sharing ?? left;
   const current = conversations?.find((c) => c.id === openId);
-  const sharedWith = conversations?.find((c) => c.id === sharing?.conversationId);
+  const sharedWith = conversations?.find((c) => c.id === visible?.conversationId);
 
   return (
-    <>
-      {sharing && (
-        <div role="status" className="flex items-center gap-3 bg-live px-4 py-2 text-white">
-          <p className="flex-1 text-sm">
-            <strong>
-              {sharing.confirmed ? "Sharing your location" : "Finding your location"}
-            </strong>{" "}
-            with everyone in {sharedWith?.title}. {timeLeft(sharing.expiresAt, now)}.
-          </p>
-          <button
-            onClick={stopSharing}
-            className="min-h-9 rounded-md bg-white px-4 text-sm font-semibold text-live"
-          >
+    <div data-live={!!visible} className="frame flex min-h-0 flex-1 flex-col md:p-2.5 md:pt-0">
+      <div className="flex min-h-14 flex-wrap items-center gap-x-5 gap-y-1 px-4 py-1.5 md:px-3">
+        <p className="text-xl font-black">Pulse</p>
+        <p role="status" className="min-w-0 flex-1 text-sm leading-snug md:text-base">
+          {sharing ? (
+            <>
+              <strong>{sharing.confirmed ? "Your location is on." : "Finding your location."}</strong>{" "}
+              Shared with everyone in {sharedWith?.title}. {timeLeft(sharing.expiresAt, now)}.
+            </>
+          ) : left ? (
+            <>
+              <strong>Your last position is still visible</strong> to everyone in {sharedWith?.title}.{" "}
+              {timeLeft(left.expiresAt, now)}.
+            </>
+          ) : (
+            "Your location is off."
+          )}
+        </p>
+        {visible && (
+          <button onClick={stopSharing} className="btn bg-ink text-white">
             Stop sharing
           </button>
-        </div>
-      )}
-      <div className="flex min-h-0 flex-1">
-        <aside
-          className={`${current ? "hidden md:flex" : "flex"} w-full flex-col border-r border-line md:w-72 lg:w-80`}
-        >
-          <header className="flex items-center justify-between px-5 pb-3 pt-5">
-            <h1 className="text-2xl font-bold">Pulse</h1>
-            <button
-              className="py-2 text-sm text-muted underline underline-offset-4 hover:text-ink"
-              onClick={async () => {
-                await stopSharing();
-                await backend.signOut();
-              }}
-            >
-              Sign out {me.name}
-            </button>
-          </header>
-          <nav aria-label="Conversations" className="min-h-0 flex-1 overflow-y-auto px-3">
-            {conversations?.length === 0 && (
-              <p className="px-2 py-4 text-muted">
-                No conversations yet. Start one below, or join with a code someone sent you.
-              </p>
-            )}
-            {conversations?.map((c) => (
-              <button
-                key={c.id}
-                aria-current={c.id === openId}
-                onClick={() => setOpenId(c.id)}
-                className="flex min-h-12 w-full items-center justify-between rounded-md px-3 text-left font-medium hover:bg-moss-soft aria-[current=true]:bg-moss aria-[current=true]:text-white"
-              >
-                <span className="truncate">{c.title}</span>
-                {sharing?.conversationId === c.id && (
-                  <span className="rounded bg-live px-2 py-0.5 text-xs text-white">Sharing</span>
-                )}
-              </button>
-            ))}
-          </nav>
-          <div className="space-y-3 border-t border-line p-4">
-            {error && <p role="alert" className="text-sm text-live">{error}</p>}
-            <InlineForm
-              label="New conversation"
-              action="Start"
-              maxLength={60}
-              onSubmit={async (title) => reload(await backend.create(title))}
-            />
-            <InlineForm
-              label="Invite code"
-              action="Join"
-              maxLength={40}
-              onSubmit={async (code) => reload(await backend.join(code))}
-            />
-          </div>
-        </aside>
-        {current ? (
-          <ChatRoom
-            key={current.id}
-            me={me}
-            conversation={current}
-            sharing={sharing}
-            locationNote={locationNote}
-            onStart={(minutes) => startSharing(current.id, minutes)}
-            onStop={stopSharing}
-            onBack={() => setOpenId(null)}
-            onLeave={async () => {
-              if (sharing?.conversationId === current.id) await stopSharing();
-              await backend.leave(current.id);
-              setOpenId(null);
-              await reload();
-            }}
-          />
-        ) : (
-          <main className="hidden flex-1 place-items-center p-8 text-muted md:grid">
-            <p>Pick a conversation to open it.</p>
-          </main>
         )}
       </div>
-    </>
+      {current ? (
+        <ChatRoom
+          key={current.id}
+          me={me}
+          conversation={current}
+          sharing={sharing}
+          locationNote={locationNote}
+          onStart={(minutes) => startSharing(current.id, minutes)}
+          onStop={stopSharing}
+          onBack={() => setOpenId(null)}
+          noteShares={noteShares}
+          onLeave={async () => {
+            if (visible?.conversationId === current.id) await stopSharing();
+            await backend.leave(current.id);
+            setOpenId(null);
+            await reload();
+          }}
+        />
+      ) : (
+        <main className="min-h-0 flex-1 overflow-y-auto bg-panel px-5 py-8 md:rounded-2xl md:px-12 md:py-12">
+          <div className="mx-auto grid max-w-5xl gap-12 lg:grid-cols-[1fr_20rem]">
+            <section>
+              <h1 className="text-4xl font-black tracking-tight md:text-5xl">Hello, {me.name}</h1>
+              {error && <p role="alert" className="mt-4 text-error">{error}</p>}
+              {conversations?.length === 0 && (
+                <p className="mt-6 text-lg text-muted">
+                  No conversations yet. Start one, or join with a code someone sent you.
+                </p>
+              )}
+              <nav aria-label="Conversations" className="mt-8 space-y-2">
+                {conversations?.map((c) => (
+                  <button
+                    key={c.id}
+                    onClick={() => setOpenId(c.id)}
+                    className="flex min-h-20 w-full items-center justify-between gap-4 rounded-2xl bg-paper px-6 text-left text-2xl font-bold hover:bg-petrol hover:text-white"
+                  >
+                    <span className="min-w-0 truncate">{c.title}</span>
+                    {visible?.conversationId === c.id && (
+                      <span className="rounded-lg bg-live px-2.5 py-1 text-sm text-ink">Location on</span>
+                    )}
+                  </button>
+                ))}
+              </nav>
+            </section>
+            <aside className="space-y-6">
+              <InlineForm
+                label="New conversation"
+                action="Start"
+                maxLength={60}
+                onSubmit={async (title) => reload(await backend.create(title))}
+              />
+              <InlineForm
+                label="Invite code"
+                action="Join"
+                maxLength={40}
+                onSubmit={async (code) => reload(await backend.join(code))}
+              />
+              <button
+                className="py-2 text-muted underline underline-offset-4 hover:text-ink"
+                onClick={async () => {
+                  await stopSharing();
+                  await backend.signOut();
+                }}
+              >
+                Sign out
+              </button>
+            </aside>
+          </div>
+        </main>
+      )}
+    </div>
   );
 }
 
@@ -200,13 +228,15 @@ function InlineForm({
         }
       }}
     >
-      <label className="text-sm font-medium">
+      <label className="font-semibold">
         {label}
         <span className="mt-1 flex gap-2">
           <input
             className="field min-w-0"
             value={value}
             maxLength={maxLength}
+            autoComplete="off"
+            spellCheck={false}
             onChange={(e) => setValue(e.target.value)}
           />
           <button className="btn btn-quiet" disabled={!value.trim()}>
@@ -214,7 +244,7 @@ function InlineForm({
           </button>
         </span>
       </label>
-      {error && <p role="alert" className="mt-1 text-sm text-live">{error}</p>}
+      {error && <p role="alert" className="mt-1 text-sm text-error">{error}</p>}
     </form>
   );
 }

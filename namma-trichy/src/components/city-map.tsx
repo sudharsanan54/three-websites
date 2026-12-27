@@ -9,7 +9,7 @@ const STYLE = "https://tiles.openfreemap.org/styles/positron";
 const BLANK: maplibre.StyleSpecification = {
   version: 8,
   sources: {},
-  layers: [{ id: "bg", type: "background", paint: { "background-color": "#e3efed" } }],
+  layers: [{ id: "bg", type: "background", paint: { "background-color": "#dfe5e6" } }],
 };
 
 export default function CityMap({ places, lang, selected, onSelect }: { places: Place[]; lang: Lang; selected: string | null; onSelect: (slug: string) => void }) {
@@ -83,8 +83,8 @@ export default function CityMap({ places, lang, selected, onSelect }: { places: 
   return (
     <>
       {/* MapLibre's CSS sets position: relative on its container, so size it from a wrapper. */}
-      <div className="absolute inset-0"><div ref={box} className="h-full" /></div>
-      {problem && <p className="absolute left-3 top-3 max-w-[70%] bg-white px-3 py-2 text-sm">{ui[problem][lang]}</p>}
+      <div role="region" aria-label={ui.map[lang]} className="absolute inset-0"><div ref={box} className="h-full" /></div>
+      {problem && <p className="absolute left-3 top-3 max-w-[70%] rounded-md bg-white px-3 py-2 text-sm">{ui[problem][lang]}</p>}
     </>
   );
 }

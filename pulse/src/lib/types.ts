@@ -37,7 +37,15 @@ export interface Backend {
   send(message: Message): Promise<void>;
   /** Only shares that are on and unexpired. */
   shares(conversationId: string): Promise<Share[]>;
-  /** Passing null turns sharing off and erases the stored coordinates. */
-  saveShare(conversationId: string, share: (Position & { expiresAt: string }) | null): Promise<void>;
+  /**
+   * Passing null turns sharing off and erases the stored coordinates. With `renew`, only
+   * updates the share with that expiry, and resolves false if it was stopped or replaced
+   * from another tab or device.
+   */
+  saveShare(
+    conversationId: string,
+    share: (Position & { expiresAt: string }) | null,
+    renew?: boolean,
+  ): Promise<boolean>;
   open(conversationId: string, handlers: RoomHandlers): Room;
 }

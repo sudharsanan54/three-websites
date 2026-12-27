@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Board } from "@/components/board";
 import { SourceLine } from "@/components/claim";
 import { DayButton } from "@/components/day-button";
-import { Kolam } from "@/components/kolam";
 import { PLACES } from "@/data/places";
 import { directionsUrl, distanceKm, formatKm } from "@/lib/geo";
 import { ui, type Lang } from "@/lib/i18n";
@@ -25,7 +25,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PlacePage({ params }: Props) {
   const { lang, place } = await load(params);
   if (!place) notFound();
-  const other = lang === "en" ? "ta" : "en";
   const near = PLACES.filter((p) => p !== place)
     .map((p) => ({ p, km: distanceKm(place, p) }))
     .sort((a, b) => a.km - b.km)
@@ -33,18 +32,12 @@ export default async function PlacePage({ params }: Props) {
 
   return (
     <>
-      <section className="grid overflow-hidden bg-kaavi text-white md:grid-cols-[1.5fr_1fr]">
-        <div className="self-end px-5 py-10 md:px-10 md:py-14">
-          <h1 className={`font-extrabold ${lang === "ta" ? "text-4xl leading-tight md:text-6xl" : "text-5xl leading-[1.05] md:text-7xl"}`}>{place.name[lang]}</h1>
-          <p lang={other} className="mt-3 text-2xl">{place.name[other]}</p>
-          <p className="mt-6 max-w-[48ch] text-xl leading-relaxed">{place.summary[lang]}</p>
-        </div>
-        <Kolam seed={place.slug} className="mx-auto w-72 p-6 md:w-full md:max-w-md md:p-8" />
-      </section>
-      <div className="grid gap-12 px-5 py-12 md:px-10 lg:grid-cols-[2fr_1fr]">
+      <Board text={place.name} lang={lang} />
+      <div className="grid gap-12 bg-white px-5 py-10 md:px-10 lg:grid-cols-[2fr_1fr] lg:gap-20">
         <section>
-          <h2 className="text-3xl font-bold">{ui.known[lang]}</h2>
-          <ul className="mt-4 max-w-[65ch]">
+          <p className="max-w-[40ch] text-2xl font-semibold leading-snug md:text-3xl">{place.summary[lang]}</p>
+          <h2 className="mt-10 text-2xl font-bold">{ui.known[lang]}</h2>
+          <ul className="mt-2 max-w-[65ch]">
             {place.claims.map((c) => (
               <li key={c.text.en} className="border-t border-line py-5">
                 <p className="text-lg leading-relaxed">{c.text[lang]}</p>
@@ -64,13 +57,11 @@ export default async function PlacePage({ params }: Props) {
           </div>
           <div>
             <h2 className="text-2xl font-bold">{ui.nearby[lang]}</h2>
-            <ul className="mt-3">
+            <ul className="track mt-4 py-3">
               {near.map(({ p, km }) => (
-                <li key={p.slug} className="border-t border-line">
-                  <Link href={`/${lang}/places/${p.slug}`} className="flex justify-between gap-4 py-3 underline-offset-4 hover:underline">
-                    <span>{p.name[lang]}</span>
-                    <span className="shrink-0 text-muted">{formatKm(km, lang)}</span>
-                  </Link>
+                <li key={p.slug} className="pb-6 last:pb-0">
+                  <Link href={`/${lang}/places/${p.slug}`} className="link font-semibold">{p.name[lang]}</Link>
+                  <p className="text-muted">{formatKm(km, lang)}</p>
                 </li>
               ))}
             </ul>

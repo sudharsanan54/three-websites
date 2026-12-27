@@ -1,6 +1,7 @@
 import type { Position } from "./types";
 
-type Save = (share: (Position & { expiresAt: string }) | null) => Promise<void>;
+/** With `renew`, resolves false if the share was stopped from another tab or device. */
+type Save = (share: (Position & { expiresAt: string }) | null, renew: boolean) => Promise<boolean>;
 type Geo = Pick<Geolocation, "watchPosition" | "clearWatch">;
 
 export type SharerState = { expiresAt: string; confirmed: boolean } | null;
@@ -67,8 +68,10 @@ export class LocationSharer {
     this.queue = this.queue.then(async () => {
       if (this.state?.expiresAt !== session.expiresAt) return; // stopped while queued
       try {
-        await this.save({ ...position, expiresAt: session.expiresAt });
+        const saved = await this.save({ ...position, expiresAt: session.expiresAt }, this.state.confirmed);
         if (this.state?.expiresAt === session.expiresAt) {
+          // Already erased, and another tab may have started a new share, so don't write.
+          if (!saved) return this.halt("Sharing was stopped from another tab or device.");
           this.state = { ...session, confirmed: true };
           this.onChange(this.state);
         }
@@ -78,9 +81,7 @@ export class LocationSharer {
     });
   }
 
-  /** Stops the watch at once, then erases the stored position. Rejects if the erase fails. */
-  async stop(reason?: string): Promise<void> {
-    if (!this.state) return;
+  private halt(reason?: string) {
     this.state = null;
     this.latest = null;
     this.lastSent = -Infinity;
@@ -90,8 +91,14 @@ export class LocationSharer {
     if (this.watchId !== null) this.geo.clearWatch(this.watchId);
     this.watchId = null;
     this.onChange(null, reason);
-    const erase = this.queue.then(() => this.save(null));
-    this.queue = erase.catch(() => {});
+  }
+
+  /** Stops the watch at once, then erases the stored position. */
+  async stop(reason?: string): Promise<void> {
+    if (!this.state) return;
+    this.halt(reason);
+    const erase = this.queue.then(() => this.save(null, false));
+    this.queue = erase.then(() => {}, () => {});
     try {
       await erase;
     } catch {
