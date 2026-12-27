@@ -2,25 +2,35 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Status
+## Layout
 
-This is a starter file, written on 2026-12-27 when the folder was empty: no source code, package manifest, or git repository. The folder name, `premium-websites`, is the only indication of its purpose.
+Three independent Next.js 16 apps (TypeScript, Tailwind 4, npm): `pulse`, `velora`, `namma-trichy`. There is no root package or workspace; run every command inside an app folder. Don't scaffold anything at the root.
 
-If the folder now contains code, trust the code over this file and update the sections below.
-
-## Undecided
-
-Don't assume an answer to these. Ask the user when a task depends on one, then record the decision here.
-
-- **Structure:** one site, or several sites side by side in this folder
-- **Stack:** framework, language, styling, and package manager
-- **Design:** visual direction, brand assets, and reference sites
-- **Hosting:** where sites are deployed, and how
+Each app's README covers setup, modes and limits. `BUILD_STATUS.md` lists what is untested; update it when that changes.
 
 ## Commands
 
-None yet. Once a project is scaffolded, list the install, dev, build, lint, and test commands (including how to run a single test), after running each one to confirm it works.
+```sh
+npm install
+npm run dev
+npm run build
+npm run lint
+npm run typecheck                 # generates route types first
+npm test
+npx vitest run -t "part of name"  # one test
+npm run test:rls                  # pulse only; needs Postgres server binaries
+```
 
 ## Architecture
 
-None yet. Once there is code, describe the parts that take reading several files to understand, such as how pages, shared components, styling, and content fit together.
+- **pulse:** components talk to the `Backend` interface in `src/lib/types.ts`, implemented by `supabase-backend.ts` (live) and `demo-backend.ts` (no env vars). Change both together. Location must stay off by default. `location-sharer.ts` and the RLS policies in `supabase/migrations` enforce that, so run `test:rls` after touching SQL.
+- **velora:** prices and products live in `src/lib/catalogue.ts`; the server never trusts a price from the browser. `orders.ts` holds all order and stock changes (SQLite through `node:sqlite`). Only a signed webhook may mark an order paid.
+- **namma-trichy:** content is typed data in `src/data`. Every claim needs English, Tamil, a source that was actually read, and a certainty. Never add a fact or coordinate from memory.
+
+MapLibre 6 loads its worker from `public/maplibre`, copied there by each app's `postinstall`. Its CSS forces `position: relative` on the map container, so size the map from a wrapper element.
+
+## Undecided
+
+Ask the user when a task depends on this, then record the decision here.
+
+- **Hosting:** where the sites are deployed, and how
