@@ -1,0 +1,115 @@
+import type { Place } from "./types";
+
+export const PLACES: Place[] = [
+  {
+    slug: "rockfort",
+    name: { en: "Rockfort", ta: "மலைக்கோட்டை" },
+    kind: "fort",
+    summary: { en: "A fort and temples on an 83-metre rock beside the Kaveri.", ta: "காவிரிக் கரையில் 83 மீட்டர் உயரப் பாறையின் மேல் அமைந்த கோட்டையும் கோயில்களும்." },
+    lat: 10.828, lng: 78.697, positionSource: "rockfort",
+    claims: [
+      { text: { en: "The rock is 83 metres high and carries two temples: Thayumanaswami, and Ucchi Pillayar at the top.", ta: "பாறை 83 மீட்டர் உயரமானது. அதில் தாயுமானசுவாமி கோயில், உச்சியில் உச்சிப்பிள்ளையார் கோயில் என இரண்டு கோயில்கள் உள்ளன." }, source: "rockfort", certainty: "stated" },
+      { text: { en: "The oldest structure is a cave temple cut under the Pallava king Mahendravarman I (about 580 to 630 CE).", ta: "இங்குள்ள மிகப் பழமையான கட்டமைப்பு, பல்லவ மன்னர் முதலாம் மகேந்திரவர்மன் காலத்தில் (சுமார் கி.பி. 580–630) குடையப்பட்ட குகைக் கோயில்." }, source: "rockfort", certainty: "stated" },
+      { text: { en: "The Pallavas made the first cuts in the rock. The Nayaks of Madurai completed both temples.", ta: "பாறையை முதலில் குடைந்தவர்கள் பல்லவர்கள். இரு கோயில்களையும் நிறைவு செய்தவர்கள் மதுரை நாயக்கர்கள்." }, source: "ucchi", certainty: "stated" },
+      { text: { en: "In legend, Ganesha ran up this rock from Vibhishana after setting the image of Ranganatha down at Srirangam.", ta: "அரங்கநாதர் சிலையைத் திருவரங்கத்தில் வைத்துவிட்டு, விபீடணனிடமிருந்து பிள்ளையார் இந்தப் பாறை மீது ஓடி ஏறினார் என்பது புராணக் கதை." }, source: "ucchi", certainty: "tradition" },
+    ],
+  },
+  {
+    slug: "srirangam",
+    name: { en: "Ranganathaswamy Temple, Srirangam", ta: "திருவரங்கம் அரங்கநாதசுவாமி கோயில்" },
+    kind: "temple",
+    summary: { en: "The great Vishnu temple on the island between the Kaveri and the Kollidam.", ta: "காவிரிக்கும் கொள்ளிடத்துக்கும் இடையிலுள்ள தீவில் அமைந்த பெரிய திருமால் கோயில்." },
+    lat: 10.8625, lng: 78.68972, positionSource: "srirangam",
+    claims: [
+      { text: { en: "With its surroundings, the temple complex covers 156 acres.", ta: "சுற்றுப்பகுதியுடன் சேர்த்து கோயில் வளாகம் 156 ஏக்கர் பரப்பளவு கொண்டது." }, source: "corporationAttractions", certainty: "stated" },
+      { text: { en: "It is counted as the foremost of the 108 Divya Desams, the sacred places of Vishnu sung by the Alvars.", ta: "ஆழ்வார்கள் பாடிய 108 திவ்ய தேசங்களில் முதன்மையானதாகக் கருதப்படுகிறது." }, source: "srirangam", certainty: "stated" },
+      { text: { en: "Armies of the Delhi Sultanate looted and destroyed the temple in the early 14th century.", ta: "14-ஆம் நூற்றாண்டின் தொடக்கத்தில் தில்லி சுல்தானியப் படைகள் கோயிலைக் கொள்ளையடித்து அழித்தன." }, source: "srirangam", certainty: "stated" },
+      { text: { en: "The outer gateway tower, about 73 metres tall, was completed only in 1987.", ta: "சுமார் 73 மீட்டர் உயரமுள்ள வெளி இராசகோபுரம் 1987-இல்தான் கட்டி முடிக்கப்பட்டது." }, source: "srirangam", certainty: "stated" },
+      { text: { en: "It won a UNESCO Asia-Pacific Award of Merit for conservation in 2017. It is on UNESCO's tentative list, which is a nomination and not World Heritage status.", ta: "2017-இல் பாதுகாப்புப் பணிக்காக யுனெஸ்கோ ஆசிய-பசிபிக் விருதைப் பெற்றது. யுனெஸ்கோவின் தற்காலிகப் பட்டியலில் உள்ளது; இது பரிந்துரை மட்டுமே, உலகப் பாரம்பரியத் தகுதி அல்ல." }, source: "srirangam", certainty: "stated" },
+    ],
+  },
+  {
+    slug: "thiruvanaikaval",
+    name: { en: "Jambukeswarar Temple, Thiruvanaikaval", ta: "திருவானைக்காவல் ஜம்புகேசுவரர் கோயில்" },
+    kind: "temple",
+    summary: { en: "The Shiva temple of water, with a stream beneath its sanctum.", ta: "நீருக்குரிய சிவன் கோயில்; கருவறையின் அடியில் நீரூற்று உள்ளது." },
+    lat: 10.85333, lng: 78.70556, positionSource: "jambukeswarar",
+    claims: [
+      { text: { en: "It is one of five Shiva temples that stand for the five elements. This one is water.", ta: "ஐம்பூதங்களைக் குறிக்கும் ஐந்து சிவன் கோயில்களில் இது நீருக்குரியது." }, source: "jambukeswarar", certainty: "stated" },
+      { text: { en: "The sanctum has an underground stream, and the temple has inscriptions from the Chola period.", ta: "கருவறையில் நிலத்தடி நீரூற்று உள்ளது. கோயிலில் சோழர் காலக் கல்வெட்டுகள் உள்ளன." }, source: "jambukeswarar", certainty: "stated" },
+      { text: { en: "The name is explained by a story: an elephant brought river water to bathe the lingam each day, and a spider wove a web to shelter it. Thiru-aanai-kaa means the elephant's sacred forest.", ta: "பெயருக்கு ஒரு கதை உண்டு: யானை ஒன்று தினமும் ஆற்று நீரால் இலிங்கத்தை நீராட்டியது; சிலந்தி ஒன்று வலை பின்னி அதைக் காத்தது. திரு + ஆனை + கா என்பது யானையின் புனிதக் காடு எனப் பொருள்படும்." }, source: "jambukeswarar", certainty: "tradition" },
+    ],
+  },
+  {
+    slug: "kallanai",
+    name: { en: "Kallanai (Grand Anicut)", ta: "கல்லணை" },
+    kind: "water",
+    summary: { en: "An ancient stone dam credited to Karikala Chola, still in use on the Kaveri.", ta: "கரிகால சோழன் கட்டியதாகக் கூறப்படும் பழமையான கல் அணை; இன்றும் காவிரியில் பயன்பாட்டில் உள்ளது." },
+    lat: 10.831, lng: 78.8189, positionSource: "kallanai",
+    claims: [
+      { text: { en: "The dam is credited to Karikala Chola. The page used here gives 150 BCE in one place and 100 to 150 CE in another, and the city corporation says about 2,000 years ago.", ta: "இந்த அணையைக் கட்டியவர் கரிகால சோழன் எனக் கூறப்படுகிறது. இங்கு பயன்படுத்திய பக்கம் ஓரிடத்தில் கி.மு. 150 என்றும், மற்றோரிடத்தில் கி.பி. 100–150 என்றும் குறிப்பிடுகிறது. மாநகராட்சி சுமார் 2,000 ஆண்டுகள் பழமை என்கிறது." }, source: "kallanai", certainty: "disputed" },
+      { text: { en: "It is built of unhewn stone, 329 metres long, 20 metres wide and 5.4 metres high.", ta: "செதுக்கப்படாத கற்களால் கட்டப்பட்டது; 329 மீட்டர் நீளம், 20 மீட்டர் அகலம், 5.4 மீட்டர் உயரம் கொண்டது." }, source: "kallanai", certainty: "stated" },
+      { text: { en: "British engineers remodelled it in the 19th century, raising the stones by 69 centimetres.", ta: "19-ஆம் நூற்றாண்டில் ஆங்கிலேயப் பொறியாளர்கள் இதை மாற்றியமைத்து, கற்களை 69 செ.மீ. உயர்த்தினர்." }, source: "kallanai", certainty: "stated" },
+      { text: { en: "It stands in Thanjavur district, about 15 km from the city.", ta: "இது தஞ்சாவூர் மாவட்டத்தில், நகரிலிருந்து சுமார் 15 கி.மீ. தொலைவில் உள்ளது." }, source: "kallanai", certainty: "stated" },
+    ],
+  },
+  {
+    slug: "mukkombu",
+    name: { en: "Mukkombu (Upper Anaicut)", ta: "முக்கொம்பு (மேலணை)" },
+    kind: "water",
+    summary: { en: "Where the Kollidam leaves the Kaveri, with a dam from the 1830s and a park.", ta: "காவிரியிலிருந்து கொள்ளிடம் பிரியும் இடம்; 1830-களில் கட்டப்பட்ட அணையும் பூங்காவும் உள்ளன." },
+    lat: 10.885666, lng: 78.5770653, positionSource: "mukkombu",
+    claims: [
+      { text: { en: "Sir Arthur Cotton built the regulator dam between 1836 and 1838, taking Kallanai as his inspiration.", ta: "கல்லணையால் ஈர்க்கப்பட்ட சர் ஆர்தர் காட்டன் 1836 முதல் 1838 வரை இந்த அணையைக் கட்டினார்." }, source: "mukkombu", certainty: "stated" },
+      { text: { en: "The dam keeps the lower-lying Kollidam from drawing too much water away from the fields around Thanjavur.", ta: "தாழ்வாக ஓடும் கொள்ளிடம் அதிக நீரை இழுத்துக்கொள்ளாமல் தடுத்து, தஞ்சைப் பாசனத்தைக் காக்கிறது." }, source: "mukkombu", certainty: "stated" },
+      { text: { en: "Floodwater washed away nine of its forty-five shutters on 22 and 23 August 2018.", ta: "2018 ஆகஸ்ட் 22, 23 தேதிகளில் வெள்ளத்தில் 45 மதகுகளில் ஒன்பது அடித்துச் செல்லப்பட்டன." }, source: "mukkombu", certainty: "stated" },
+    ],
+  },
+  {
+    slug: "lourdes-church",
+    name: { en: "Our Lady of Lourdes Church", ta: "தூய லூர்து அன்னை ஆலயம்" },
+    kind: "church",
+    summary: { en: "A neo-Gothic church with a 67-metre tower, near the Rockfort.", ta: "மலைக்கோட்டை அருகே 67 மீட்டர் உயரக் கோபுரம் கொண்ட புதிய கோதிக் பாணி ஆலயம்." },
+    lat: 10.82694, lng: 78.6925, positionSource: "lourdes",
+    claims: [
+      { text: { en: "The page used here says the foundation was laid in 1895 and the church opened in 1903, but elsewhere says it was built in 1881.", ta: "இங்கு பயன்படுத்திய பக்கம் 1895-இல் அடிக்கல் நாட்டப்பட்டு 1903-இல் திறக்கப்பட்டது என்கிறது; வேறோரிடத்தில் 1881-இல் கட்டப்பட்டது என்கிறது." }, source: "lourdes", certainty: "disputed" },
+      { text: { en: "The main tower is 67 metres tall and the smaller ones 37 metres.", ta: "முதன்மைக் கோபுரம் 67 மீட்டர், சிறிய கோபுரங்கள் 37 மீட்டர் உயரம் கொண்டவை." }, source: "lourdes", certainty: "stated" },
+      { text: { en: "It stands in the grounds of St. Joseph's College school, on what was once part of the fort's moat, and is run by the Jesuits.", ta: "தூய வளனார் கல்லூரிப் பள்ளி வளாகத்தில், முன்பு கோட்டை அகழியாக இருந்த இடத்தில் அமைந்துள்ளது. இயேசு சபையினர் நிர்வகிக்கின்றனர்." }, source: "lourdes", certainty: "stated" },
+    ],
+  },
+  {
+    slug: "government-museum",
+    name: { en: "Government Museum, Rani Mangammal Mahal", ta: "அரசு அருங்காட்சியகம், இராணி மங்கம்மாள் மகால்" },
+    kind: "museum",
+    summary: { en: "Sculpture, coins and palm-leaf manuscripts in the hall of the Madurai Nayaks.", ta: "மதுரை நாயக்கர்களின் கொலு மண்டபத்தில் சிற்பங்கள், நாணயங்கள், ஓலைச்சுவடிகள்." },
+    lat: 10.825, lng: 78.6958, positionSource: "museum",
+    claims: [
+      { text: { en: "The hall was built by Chokkanatha Nayak and served as the durbar hall while Tiruchirappalli was the Nayak capital.", ta: "சொக்கநாத நாயக்கர் கட்டிய இம்மண்டபம், திருச்சிராப்பள்ளி நாயக்கர்களின் தலைநகராக இருந்தபோது தர்பார் மண்டபமாக விளங்கியது." }, source: "museum", certainty: "stated" },
+      { text: { en: "The museum opened in 1983 in Cantonment and moved here in 1997.", ta: "1983-இல் கண்டோன்மெண்ட் பகுதியில் தொடங்கப்பட்ட அருங்காட்சியகம் 1997-இல் இங்கு மாற்றப்பட்டது." }, source: "museum", certainty: "stated" },
+      { text: { en: "A sculpture park outside holds about 45 stone figures from the 13th to 18th centuries.", ta: "வெளியிலுள்ள சிற்பப் பூங்காவில் 13 முதல் 18-ஆம் நூற்றாண்டு வரையிலான சுமார் 45 கற்சிற்பங்கள் உள்ளன." }, source: "museum", certainty: "stated" },
+    ],
+  },
+  {
+    slug: "erumbeeswarar",
+    name: { en: "Erumbeeswarar Temple, Thiruverumbur", ta: "திருவெறும்பூர் எறும்பீசுவரர் கோயில்" },
+    kind: "temple",
+    summary: { en: "A Chola temple on an 18-metre hill, named after ants.", ta: "18 மீட்டர் உயரக் குன்றின் மேல் அமைந்த சோழர் கோயில்; எறும்புகளால் பெயர் பெற்றது." },
+    lat: 10.79278, lng: 78.7675, positionSource: "erumbeeswarar",
+    claims: [
+      { text: { en: "The present temple was built by the Chola king Aditya I (871 to 907 CE) to mark a victory at Tirupurambiyam.", ta: "தற்போதைய கோயிலைத் திருப்புறம்பியம் போர் வெற்றியின் நினைவாக முதலாம் ஆதித்த சோழன் (கி.பி. 871–907) கட்டினார்." }, source: "erumbeeswarar", certainty: "stated" },
+      { text: { en: "It has Chola inscriptions from the 10th century and is protected by the Archaeological Survey of India.", ta: "10-ஆம் நூற்றாண்டுச் சோழர் கல்வெட்டுகள் உள்ளன. இந்தியத் தொல்லியல் துறையால் பாதுகாக்கப்படுகிறது." }, source: "erumbeeswarar", certainty: "stated" },
+      { text: { en: "In legend, the gods came here as ants, and Shiva became an anthill and tilted his head so they could climb up to worship.", ta: "தேவர்கள் எறும்புகளாக வந்தபோது, அவர்கள் ஏறி வழிபடச் சிவன் புற்றாக மாறித் தலை சாய்த்தார் என்பது புராணக் கதை." }, source: "erumbeeswarar", certainty: "tradition" },
+    ],
+  },
+  {
+    slug: "railway-heritage-centre",
+    name: { en: "Railway Heritage Centre", ta: "இரயில்வே பாரம்பரிய மையம்" },
+    kind: "museum",
+    summary: { en: "Station lamps, maps and vintage engines beside Tiruchirappalli Junction.", ta: "திருச்சிராப்பள்ளி சந்திப்பு அருகே பழைய நிலைய விளக்குகள், வரைபடங்கள், பழங்கால இயந்திரங்கள்." },
+    lat: 10.7967, lng: 78.6858, positionSource: "railway",
+    claims: [
+      { text: { en: "The centre opened on 18 February 2014 and tells the story of the South Indian Railway Company.", ta: "2014 பிப்ரவரி 18 அன்று திறக்கப்பட்டது. தென்னிந்திய இரயில்வே நிறுவனத்தின் வரலாற்றைச் சொல்கிறது." }, source: "railway", certainty: "stated" },
+      { text: { en: "Outside are a couple of vintage locomotives and a working toy train.", ta: "வெளியே பழங்கால இரயில் இயந்திரங்களும் இயங்கும் பொம்மை இரயிலும் உள்ளன." }, source: "railway", certainty: "stated" },
+    ],
+  },
+];
