@@ -119,7 +119,7 @@ three-websites/
 
 ## Deploying
 
-Namma Trichy goes on Vercel: import this repository, set **Root Directory** to `namma-trichy` and keep the other defaults. After that, Vercel redeploys it on each push to `main`.
+Namma Trichy is live at https://three-websites.vercel.app, hosted on Vercel. To set it up again, import this repository, set **Root Directory** to `namma-trichy` and keep the other defaults. Vercel redeploys it on each push to `main`.
 
 No host has been chosen for the other two. What each app needs:
 

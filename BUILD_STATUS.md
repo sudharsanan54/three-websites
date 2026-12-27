@@ -17,7 +17,7 @@ The browser runs were one-off scripts and aren't in the repo. The unit tests and
 
 - **Pulse with a real Supabase project.** Sign-up, realtime messages, presence and location over Supabase have never run. The access rules were tested on plain Postgres with a small stand-in for Supabase's own tables.
 - **Velora with real Stripe.** No Checkout page has been opened. Webhook handling was tested with locally signed events.
-- **Hosting.** Nothing is deployed.
+- **Hosting for Pulse and Velora.** Neither is deployed. Namma Trichy is live at https://three-websites.vercel.app, where its browser run also passed.
 
 ## Before going public
 
