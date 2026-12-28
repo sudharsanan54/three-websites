@@ -1,6 +1,6 @@
 # Build status
 
-Checked on 27 December 2026 with Node 22.24 on Linux.
+Checked on 27 and 28 December 2026 with Node 22.24 on Linux.
 
 ## Passing
 
@@ -15,7 +15,7 @@ The browser runs were one-off scripts and aren't in the repo. The unit tests and
 
 ## Not tested, because no accounts or keys were available
 
-- **Pulse with a real Supabase project.** Sign-up, realtime messages, presence and location over Supabase have never run. The access rules were tested on plain Postgres with a small stand-in for Supabase's own tables.
+- **Pulse on a hosted Supabase project.** It passed 17 browser and API checks on the full Supabase stack run locally: accounts, realtime chat, presence, location, two devices, and an outsider being refused. Not tried: the hosted service, confirmation emails, and Realtime with public access turned off.
 - **Velora with real Stripe.** No Checkout page has been opened. Webhook handling was tested with locally signed events.
 - **Hosting for Pulse and Velora.** Neither is deployed. Namma Trichy is live at https://three-websites.vercel.app, where its browser run also passed.
 
@@ -23,4 +23,4 @@ The browser runs were one-off scripts and aren't in the repo. The unit tests and
 
 - **Velora** stores orders in a SQLite file, so it needs a persistent disk. It won't keep orders on Vercel. It refuses live Stripe keys by design.
 - **Namma Trichy** needs a fluent Tamil reader to check the text, and relies mostly on Wikipedia.
-- **Pulse** has no message deletion, blocking, reporting or rate limiting beyond Supabase's defaults.
+- **Pulse** needs a decision about sign-up email (see its README). It has no password reset, message deletion, blocking, reporting or rate limiting beyond Supabase's defaults.

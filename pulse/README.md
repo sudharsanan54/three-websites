@@ -17,11 +17,26 @@ npx vitest run -t "throttles"   # one test
 
 ### Connecting Supabase
 
-1. Create a project and run `supabase/migrations/20261227000000_init.sql` in the SQL editor (or `supabase db push`). Don't run anything in `supabase/tests`.
-2. Realtime > Settings: turn off "Allow public access", so only private channels are accepted.
-3. Authentication > URL Configuration: set the site URL.
-4. Optional: with `pg_cron` enabled, erase expired coordinates every five minutes:
-   `select cron.schedule('purge-locations', '*/5 * * * *', 'select public.purge_expired_locations()');`
+1. Create a project. In the SQL editor, run `supabase/migrations/20261227000000_init.sql` once. Don't run anything in `supabase/tests`.
+2. In the SQL editor, run this so expired coordinates are erased every five minutes, not only hidden:
+
+   ```sql
+   create extension if not exists pg_cron;
+   select cron.schedule('purge-locations', '*/5 * * * *', 'select public.purge_expired_locations()');
+   ```
+3. Realtime > Settings: turn off "Allow public access", so only private channels are accepted.
+4. Sign-up email. Supabase's built-in email only reaches your own Supabase team, at 2 messages an hour, so other people can't confirm an account. Either:
+   - turn off "Confirm email" for the Email provider. Fine for a private group, but anyone can then sign up with an address they don't own; or
+   - connect your own email service (custom SMTP) and keep confirmation on.
+5. Authentication > URL Configuration: set the site URL to the deployed address.
+
+Free Supabase projects are paused after a week without activity; restore them from the dashboard.
+
+### Deploying on Vercel
+
+Import the repository as a new project, set **Root Directory** to `pulse`, and add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` before the first deploy. If the "Demo mode" banner shows, the values were missing at build time: add them and redeploy.
+
+There is no password reset yet. It would need the custom email service.
 
 ## How it fits together
 
