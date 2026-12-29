@@ -9,14 +9,14 @@ export function getStripe(key = process.env.STRIPE_SECRET_KEY): Stripe | null {
   return new Stripe(key);
 }
 
-export function handleStripeEvent(event: Stripe.Event, store: Store) {
+export async function handleStripeEvent(event: Stripe.Event, store: Store) {
   switch (event.type) {
     case "checkout.session.completed":
     case "checkout.session.async_payment_succeeded": {
       const session = event.data.object;
       // "completed" can arrive before a delayed payment method has actually paid.
       if (session.payment_status !== "paid" || !session.client_reference_id) return;
-      store.markPaid(session.client_reference_id, {
+      await store.markPaid(session.client_reference_id, {
         amount: session.amount_total,
         currency: session.currency,
         email: session.customer_details?.email ?? null,
@@ -26,7 +26,7 @@ export function handleStripeEvent(event: Stripe.Event, store: Store) {
     case "checkout.session.expired":
     case "checkout.session.async_payment_failed": {
       const id = event.data.object.client_reference_id;
-      if (id) store.release(id);
+      if (id) await store.release(id);
     }
   }
 }

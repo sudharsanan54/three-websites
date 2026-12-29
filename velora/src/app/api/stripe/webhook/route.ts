@@ -4,7 +4,8 @@ import { getStripe, handleStripeEvent } from "@/lib/stripe";
 export async function POST(request: Request) {
   const stripe = getStripe();
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
-  if (!stripe || !secret) return new Response("Stripe is not configured", { status: 503 });
+  const store = getStore();
+  if (!stripe || !secret || !store) return new Response("Stripe is not configured", { status: 503 });
 
   let event;
   try {
@@ -17,6 +18,6 @@ export async function POST(request: Request) {
   } catch {
     return new Response("Invalid signature", { status: 400 });
   }
-  handleStripeEvent(event, getStore());
+  await handleStripeEvent(event, store);
   return Response.json({ received: true });
 }

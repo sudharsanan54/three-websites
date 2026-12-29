@@ -9,8 +9,6 @@ npm run lint && npm run typecheck && npm test
 npx vitest run -t "oversell"    # one test
 ```
 
-Needs Node 22.13 or later for the built-in `node:sqlite`, which Node still marks as experimental.
-
 ## Two modes
 
 - **Demo** (no `STRIPE_SECRET_KEY`): checkout records an order labelled "demo". No card, no payment.
@@ -37,4 +35,8 @@ If webhooks aren't reaching the app, orders stay pending and their stock stays r
 
 ## Deploying
 
-Orders live in a SQLite file, so this needs a host with a persistent disk. On serverless hosts such as Vercel, orders would be lost; swap `src/lib/orders.ts` for a hosted database first.
+Orders live in SQLite. On your computer that is a file. Online it is a hosted [Turso](https://turso.tech) database, used when `TURSO_DATABASE_URL` is set.
+
+On Vercel: import the repository with **Root Directory** set to `velora`, then add Turso to the project from its **Storage** tab. That fills in `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Redeploy afterwards. Until then the shop can be browsed, but checkout says it can't take orders. Vercel's machines don't share or keep files, so a file isn't used there.
+
+Tables are created on first use.

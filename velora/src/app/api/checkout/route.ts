@@ -14,9 +14,10 @@ export async function POST(request: Request) {
 
   const stripe = getStripe();
   const store = getStore();
+  if (!store) return fail("This shop can't take orders yet, because its database isn't connected.", 503);
   let order: Order;
   try {
-    order = store.create(lines, stripe ? "pending" : "demo");
+    order = await store.create(lines, stripe ? "pending" : "demo");
   } catch (e) {
     if (isStockError(e)) return fail(e.message, 409);
     throw e;
@@ -45,10 +46,10 @@ export async function POST(request: Request) {
       },
       { idempotencyKey: order.id },
     );
-    store.attachSession(order.id, session.id);
+    await store.attachSession(order.id, session.id);
     return Response.json({ url: session.url });
   } catch (e) {
-    store.release(order.id);
+    await store.release(order.id);
     console.error("Stripe checkout failed", e);
     return fail("Checkout couldn't be opened. Nothing was charged. Try again in a minute.", 502);
   }
