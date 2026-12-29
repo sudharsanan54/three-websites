@@ -1,5 +1,18 @@
 # Three websites
 
+> [!IMPORTANT]
+> **These websites have moved.** Each one now has its own repository, and this one is no longer updated.
+>
+> | Site | Live | Repository |
+> | --- | --- | --- |
+> | Namma Trichy | https://namma-trichy.vercel.app | [namma-trichy](https://github.com/sudharsanan54/namma-trichy) |
+> | Pulse | https://pulse-group-chat.vercel.app | [pulse](https://github.com/sudharsanan54/pulse) |
+> | Velora | https://velora-watch-shop.vercel.app | [velora](https://github.com/sudharsanan54/velora) |
+>
+> The new repositories are private, so their links only open for people with access.
+
+Everything below describes the last version kept here.
+
 Three independent web apps in one repository, built with Next.js 16, React 19, TypeScript and Tailwind CSS 4.
 
 | App | What it is | Works without any keys? |
@@ -8,7 +21,7 @@ Three independent web apps in one repository, built with Next.js 16, React 19, T
 | [Velora](#velora) | Shop for a fictional watch brand, with an admin area | Yes, with demo orders |
 | [Namma Trichy](#namma-trichy) | City guide to Tiruchirappalli in English and Tamil | Yes, fully |
 
-None of them is deployed yet. [BUILD_STATUS.md](BUILD_STATUS.md) lists what has and hasn't been tested.
+[BUILD_STATUS.md](BUILD_STATUS.md) lists what has and hasn't been tested.
 
 ## Quick start
 
@@ -122,7 +135,7 @@ three-websites/
 
 ## Deploying
 
-All three are on Vercel, each as its own project, and redeploy on each push to `main`:
+These are the old addresses. See the top of this page for the current ones.
 
 | Site | Address | Still needed |
 | --- | --- | --- |

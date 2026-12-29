@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+**This repository is retired.** The apps moved to `sudharsanan54/namma-trichy`, `sudharsanan54/pulse` and `sudharsanan54/velora` on 29 December 2026. Make changes there, not here, unless the user says otherwise.
+
 ## Layout
 
 Three independent Next.js 16 apps (TypeScript, Tailwind 4, npm): `pulse`, `velora`, `namma-trichy`. There is no root package or workspace; run every command inside an app folder. Don't scaffold anything at the root.
@@ -43,7 +45,7 @@ Nothing at the moment.
 
 ## Hosting
 
-The user chose Vercel for all three. Each is its own project with its folder as the root, deployed from `main`:
+These are the old projects; each new repository records its current one. Each is its own project with its folder as the root, deployed from `main`:
 
 - `namma-trichy`: project `three-websites`, https://three-websites.vercel.app
 - `pulse`: project `trichy-pulse`, https://trichy-pulse.vercel.app, in demo mode until its Supabase variables are set
