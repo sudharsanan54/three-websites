@@ -1,3 +1,4 @@
+import { mergeMessages } from "./messages";
 import type { Backend, Conversation, Message, Profile, Share } from "./types";
 
 /**
@@ -138,8 +139,9 @@ export function createDemoBackend(): Backend {
       const s = read();
       return s.members[id].map((m) => s.profiles[m]);
     },
-    async messages(id) {
-      return read().messages.filter((m) => m.conversationId === id);
+    async messages(id, limit = 200) {
+      const all = read().messages.filter((m) => m.conversationId === id);
+      return mergeMessages([], all).slice(-limit);
     },
     async send(message) {
       write((s) => {

@@ -105,14 +105,14 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       );
       return rows.map(({ profiles: p }) => ({ id: p.id, name: p.display_name }));
     },
-    async messages(id) {
+    async messages(id, limit = 200) {
       const rows = must(
         await db
           .from("messages")
           .select("id, conversation_id, sender_id, body, created_at")
           .eq("conversation_id", id)
           .order("created_at", { ascending: false })
-          .limit(200),
+          .limit(limit),
       );
       return (rows as MessageRow[]).map(toMessage);
     },

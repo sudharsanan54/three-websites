@@ -31,7 +31,7 @@ npm run test:rls                  # pulse only; needs Postgres server binaries
 
 - **pulse:** components talk to the `Backend` interface in `src/lib/types.ts`, implemented by `supabase-backend.ts` (live) and `demo-backend.ts` (no env vars). Change both together. Location must stay off by default. `location-sharer.ts` and the RLS policies in `supabase/migrations` enforce that, so run `test:rls` after touching SQL.
 - **velora:** prices and products live in `src/lib/catalogue.ts`; the server never trusts a price from the browser. `orders.ts` holds all order and stock changes (SQLite through `node:sqlite`). Only a signed webhook may mark an order paid.
-- **namma-trichy:** content is typed data in `src/data`. Every claim needs English, Tamil, a source that was actually read, and a certainty. Never add a fact or coordinate from memory.
+- **namma-trichy:** content is typed data in `src/data`. Every claim needs English, Tamil, a source that was actually read, and a certainty. Never add a fact or coordinate from memory. Drawings are in `src/components/art.tsx`; looping motion belongs in `src/app/motion.css`, where reduced motion and the pause button stop it.
 
 MapLibre 6 loads its worker from `public/maplibre`, copied there by each app's `postinstall`. Its CSS forces `position: relative` on the map container, so size the map from a wrapper element.
 

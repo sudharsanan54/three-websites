@@ -51,27 +51,27 @@ export default async function AdminPage() {
         <p className="mt-3 text-muted">No orders yet.</p>
       ) : (
         <div className="relative mt-4 overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left">
-            <thead className="border-b border-ink">
+          <table className="w-full text-left md:min-w-[760px]">
+            <thead className="border-b border-ink max-md:sr-only">
               <tr>
-                {["Placed", "Items", "Customer", "Status"].map((h) => <th key={h} className="py-2 pr-6 font-medium">{h}</th>)}
-                <th className="py-2 pr-6 text-right font-medium">Total</th>
+                {["Placed", "Items", "Customer", "Status"].map((h) => <th key={h} className="py-2 pr-6 font-normal">{h}</th>)}
+                <th className="py-2 pr-6 text-right">Total</th>
                 <th><span className="sr-only">Action</span></th>
               </tr>
             </thead>
             <tbody>
               {orders.map((o) => (
-                <tr key={o.id} className="border-b border-line align-top">
-                  <td className="whitespace-nowrap py-3 pr-6">{date.format(new Date(o.createdAt))}</td>
-                  <td className="py-3 pr-6">
+                <tr key={o.id} className="border-b border-line align-top max-md:grid max-md:grid-cols-[1fr_auto] max-md:py-3">
+                  <td className="whitespace-nowrap py-3 pr-6 max-md:py-1 max-md:text-muted">{date.format(new Date(o.createdAt))}</td>
+                  <td className="py-3 pr-6 max-md:py-1">
                     {o.lines.map((l) => (
                       <div key={l.slug + l.strap}>{l.quantity} × {l.name}, {STRAPS[l.strap].label}</div>
                     ))}
                   </td>
-                  <td className="py-3 pr-6">{o.email ?? <span className="text-muted">Not given</span>}</td>
-                  <td className="py-3 pr-6 first-letter:uppercase">{o.status}</td>
-                  <td className="py-3 pr-6 text-right tabular-nums">{formatPrice(o.total)}</td>
-                  <td className="py-1.5 text-right">
+                  <td className="py-3 pr-6 max-md:py-1">{o.email ?? <span className="text-muted">Not given</span>}</td>
+                  <td className="py-3 pr-6 first-letter:uppercase max-md:py-1 max-md:pr-0 max-md:text-right max-md:[grid-area:1/2]">{o.status}</td>
+                  <td className="py-3 pr-6 text-right tabular-nums max-md:py-1 max-md:pr-0 max-md:[grid-area:2/2]">{formatPrice(o.total)}</td>
+                  <td className="py-1.5 text-right empty:max-md:hidden">
                     {o.status === "paid" && (
                       <form action={fulfilOrder}>
                         <input type="hidden" name="id" value={o.id} />
