@@ -39,4 +39,4 @@ MapLibre 6 loads its worker from `public/maplibre`, copied there by each app's `
 
 Ask the user when a task depends on this, then record the decision here.
 
-- **Hosting:** where the sites are deployed, and how
+- **Hosting for Pulse and Velora:** where they are deployed, and how. Namma Trichy goes on Vercel (user's choice): project root `namma-trichy`, deployed from `main` to https://three-websites.vercel.app.

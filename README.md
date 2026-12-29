@@ -119,7 +119,9 @@ three-websites/
 
 ## Deploying
 
-No host has been chosen. What each app needs:
+Namma Trichy is live at https://three-websites.vercel.app, hosted on Vercel. To set it up again, import this repository, set **Root Directory** to `namma-trichy` and keep the other defaults. Vercel redeploys it on each push to `main`.
+
+No host has been chosen for the other two. What each app needs:
 
 - **Namma Trichy:** any Next.js host. No keys or database.
 - **Pulse:** any Next.js host, plus a Supabase project.
