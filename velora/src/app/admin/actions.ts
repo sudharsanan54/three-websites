@@ -40,7 +40,7 @@ export async function signOut() {
 
 export async function fulfilOrder(form: FormData) {
   await requireAdmin();
-  getStore().fulfil(String(form.get("id")));
+  await getStore()?.fulfil(String(form.get("id")));
   revalidatePath("/admin");
 }
 
@@ -49,6 +49,6 @@ export async function updateStock(form: FormData) {
   const slug = String(form.get("slug"));
   const quantity = Number(form.get("quantity"));
   if (!findWatch(slug) || !Number.isInteger(quantity) || quantity < 0 || quantity > 999) return;
-  getStore().setStock(slug, quantity);
+  await getStore()?.setStock(slug, quantity);
   revalidatePath("/admin");
 }

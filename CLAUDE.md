@@ -30,7 +30,7 @@ npm run test:rls                  # pulse only; needs Postgres server binaries
 ## Architecture
 
 - **pulse:** components talk to the `Backend` interface in `src/lib/types.ts`, implemented by `supabase-backend.ts` (live) and `demo-backend.ts` (no env vars). Change both together. Location must stay off by default. `location-sharer.ts` and the RLS policies in `supabase/migrations` enforce that, so run `test:rls` after touching SQL.
-- **velora:** prices and products live in `src/lib/catalogue.ts`; the server never trusts a price from the browser. `orders.ts` holds all order and stock changes (SQLite through `node:sqlite`). Only a signed webhook may mark an order paid.
+- **velora:** prices and products live in `src/lib/catalogue.ts`; the server never trusts a price from the browser. `orders.ts` holds all order and stock changes (SQLite through `@libsql/client`: a file locally, hosted Turso online; each change is one statement or one batch). Only a signed webhook may mark an order paid.
 - **namma-trichy:** content is typed data in `src/data`. Every claim needs English, Tamil, a source that was actually read, and a certainty. Never add a fact or coordinate from memory. Drawings are in `src/components/art.tsx`; looping motion belongs in `src/app/motion.css`, where reduced motion and the pause button stop it.
 
 MapLibre 6 loads its worker from `public/maplibre`, copied there by each app's `postinstall`. Its CSS forces `position: relative` on the map container, so size the map from a wrapper element.
@@ -39,4 +39,12 @@ MapLibre 6 loads its worker from `public/maplibre`, copied there by each app's `
 
 Ask the user when a task depends on this, then record the decision here.
 
-- **Hosting for Pulse and Velora:** where they are deployed, and how. Namma Trichy goes on Vercel (user's choice): project root `namma-trichy`, deployed from `main` to https://three-websites.vercel.app.
+Nothing at the moment.
+
+## Hosting
+
+The user chose Vercel for all three. Each is its own project with its folder as the root, deployed from `main`:
+
+- `namma-trichy`: project `three-websites`, https://three-websites.vercel.app
+- `pulse`: project `trichy-pulse`, https://trichy-pulse.vercel.app, in demo mode until its Supabase variables are set
+- `velora`: project `velora-watches`, https://velora-watches.vercel.app, can't take orders until a Turso database is connected

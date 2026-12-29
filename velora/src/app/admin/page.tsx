@@ -27,8 +27,17 @@ export default async function AdminPage() {
     );
 
   const store = getStore();
-  const orders = store.list();
-  const stock = store.stock();
+  if (!store)
+    return (
+      <div className="px-5 py-16 md:px-10">
+        <h1 className="font-display text-5xl">Admin</h1>
+        <p className="mt-6 max-w-[60ch]">
+          No database is connected, so there are no orders or stock to show. Set{" "}
+          <code>TURSO_DATABASE_URL</code> and <code>TURSO_AUTH_TOKEN</code>, then redeploy.
+        </p>
+      </div>
+    );
+  const [orders, stock] = await Promise.all([store.list(), store.stock()]);
   const paid = orders.filter((o) => o.status === "paid" || o.status === "fulfilled");
   const count = (s: string) => orders.filter((o) => o.status === s).length;
 

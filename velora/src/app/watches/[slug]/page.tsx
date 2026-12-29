@@ -14,5 +14,6 @@ export async function generateMetadata({ params }: PageProps<"/watches/[slug]">)
 export default async function WatchPage({ params }: PageProps<"/watches/[slug]">) {
   const watch = findWatch((await params).slug);
   if (!watch) notFound();
-  return <Configurator watch={watch} stock={getStore().stock()[watch.slug]} />;
+  const stock = await getStore()?.stock();
+  return <Configurator watch={watch} stock={stock?.[watch.slug] ?? watch.initialStock} />;
 }

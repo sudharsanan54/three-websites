@@ -20,7 +20,7 @@ const COPY: Record<OrderStatus, [title: string, body: string]> = {
 };
 
 export default async function OrderPage({ params }: PageProps<"/order/[id]">) {
-  const order = getStore().get((await params).id);
+  const order = await getStore()?.get((await params).id);
   if (!order) notFound();
   const [title, body] = COPY[order.status];
   // Up to three watches fit beside the message; the list below has them all.

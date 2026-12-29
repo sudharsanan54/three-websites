@@ -1,3 +1,6 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import Stripe from "stripe";
 import { beforeEach, describe, expect, it } from "vitest";
 import { adminConfig, checkPassword, issueToken, verifyToken } from "./admin-token";
@@ -41,50 +44,55 @@ describe("orders", () => {
       },
     }) as unknown as Stripe.Event;
   beforeEach(() => {
-    store = createStore(":memory:");
+    store = createStore(`file:${join(mkdtempSync(join(tmpdir(), "velora-")), "test.db")}`);
   });
 
-  it("refuses to oversell and leaves no half-made order", () => {
-    store.create(vesper, "pending");
-    expect(() => store.create(vesper, "pending")).toThrow(StockError);
-    expect(store.stock().vesper).toBe(1);
-    expect(store.list()).toHaveLength(1);
+  it("refuses to oversell and leaves no half-made order", async () => {
+    await store.create(vesper, "pending");
+    await expect(store.create(vesper, "pending")).rejects.toThrow(StockError);
+    expect((await store.stock()).vesper).toBe(1);
+    expect(await store.list()).toHaveLength(1);
   });
-  it("rolls back earlier lines when a later one is out of stock", () => {
-    store.setStock("vesper", 0);
-    expect(() => store.create([...parseCart([line("carmine", "black")])!, ...vesper], "pending")).toThrow();
-    expect(store.stock().carmine).toBe(8);
+  it("sells the last one once when buyers arrive together", async () => {
+    const tries = await Promise.allSettled([1, 2, 3].map(() => store.create(vesper, "demo")));
+    expect(tries.filter((t) => t.status === "fulfilled")).toHaveLength(1);
+    expect((await store.stock()).vesper).toBe(1);
   });
-  it("is paid once, even when the webhook repeats or expires late", () => {
-    const { id } = store.create(vesper, "pending");
-    handleStripeEvent(event("checkout.session.completed", id), store);
-    handleStripeEvent(event("checkout.session.completed", id), store);
-    handleStripeEvent(event("checkout.session.expired", id), store);
-    expect(store.get(id)).toMatchObject({ status: "paid", email: "a@example.com" });
-    expect(store.stock().vesper).toBe(1);
+  it("rolls back earlier lines when a later one is out of stock", async () => {
+    await store.setStock("vesper", 0);
+    await expect(store.create([...parseCart([line("carmine", "black")])!, ...vesper], "pending")).rejects.toThrow(StockError);
+    expect((await store.stock()).carmine).toBe(8);
   });
-  it("stays pending while a delayed payment is unpaid", () => {
-    const { id } = store.create(vesper, "pending");
-    handleStripeEvent(event("checkout.session.completed", id, { payment_status: "unpaid" }), store);
-    expect(store.get(id)?.status).toBe("pending");
+  it("is paid once, even when the webhook repeats or expires late", async () => {
+    const { id } = await store.create(vesper, "pending");
+    await handleStripeEvent(event("checkout.session.completed", id), store);
+    await handleStripeEvent(event("checkout.session.completed", id), store);
+    await handleStripeEvent(event("checkout.session.expired", id), store);
+    expect(await store.get(id)).toMatchObject({ status: "paid", email: "a@example.com" });
+    expect((await store.stock()).vesper).toBe(1);
   });
-  it("sends mismatched amounts and payments after expiry to review", () => {
-    const a = store.create(vesper, "pending").id;
-    handleStripeEvent(event("checkout.session.completed", a, { amount_total: 100 }), store);
-    expect(store.get(a)?.status).toBe("review");
-    store.setStock("vesper", 2);
-    const b = store.create(vesper, "pending").id;
-    handleStripeEvent(event("checkout.session.expired", b), store);
-    handleStripeEvent(event("checkout.session.expired", b), store);
-    expect(store.stock().vesper).toBe(2);
-    handleStripeEvent(event("checkout.session.completed", b), store);
-    expect(store.get(b)?.status).toBe("review");
+  it("stays pending while a delayed payment is unpaid", async () => {
+    const { id } = await store.create(vesper, "pending");
+    await handleStripeEvent(event("checkout.session.completed", id, { payment_status: "unpaid" }), store);
+    expect((await store.get(id))?.status).toBe("pending");
   });
-  it("never marks a demo order paid or fulfilled", () => {
-    const { id } = store.create(vesper, "demo");
-    handleStripeEvent(event("checkout.session.completed", id), store);
-    store.fulfil(id);
-    expect(store.get(id)?.status).toBe("demo");
+  it("sends mismatched amounts and payments after expiry to review", async () => {
+    const a = (await store.create(vesper, "pending")).id;
+    await handleStripeEvent(event("checkout.session.completed", a, { amount_total: 100 }), store);
+    expect((await store.get(a))?.status).toBe("review");
+    await store.setStock("vesper", 2);
+    const b = (await store.create(vesper, "pending")).id;
+    await handleStripeEvent(event("checkout.session.expired", b), store);
+    await handleStripeEvent(event("checkout.session.expired", b), store);
+    expect((await store.stock()).vesper).toBe(2);
+    await handleStripeEvent(event("checkout.session.completed", b), store);
+    expect((await store.get(b))?.status).toBe("review");
+  });
+  it("never marks a demo order paid or fulfilled", async () => {
+    const { id } = await store.create(vesper, "demo");
+    await handleStripeEvent(event("checkout.session.completed", id), store);
+    await store.fulfil(id);
+    expect((await store.get(id))?.status).toBe("demo");
   });
 });
 

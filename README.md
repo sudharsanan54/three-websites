@@ -79,7 +79,8 @@ Copy `.env.example` to `.env.local` inside the app folder and fill in what you n
 | Velora | `SITE_URL` | Public address, for returning from Stripe |
 | Velora | `ADMIN_PASSWORD` | 12 characters or more; admin stays closed without it |
 | Velora | `ADMIN_SESSION_SECRET` | 32 random characters or more |
-| Velora | `DATABASE_PATH` | Where orders are stored. Default `.data/velora.db` |
+| Velora | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | Hosted order database. Needed on Vercel |
+| Velora | `DATABASE_PATH` | Order file when there is no hosted database. Default `.data/velora.db` |
 
 Namma Trichy has no settings.
 
@@ -121,13 +122,15 @@ three-websites/
 
 ## Deploying
 
-Namma Trichy is live at https://three-websites.vercel.app, hosted on Vercel. To set it up again, import this repository, set **Root Directory** to `namma-trichy` and keep the other defaults. Vercel redeploys it on each push to `main`.
+All three are on Vercel, each as its own project, and redeploy on each push to `main`:
 
-No host has been chosen for the other two. What each app needs:
+| Site | Address | Still needed |
+| --- | --- | --- |
+| Namma Trichy | https://three-websites.vercel.app | Nothing |
+| Pulse | https://trichy-pulse.vercel.app | A Supabase project. Until then it runs in demo mode. |
+| Velora | https://velora-watches.vercel.app | A Turso database. Until then it can't take orders. |
 
-- **Namma Trichy:** any Next.js host. No keys or database.
-- **Pulse:** any Next.js host, plus a Supabase project.
-- **Velora:** a Node server with a persistent disk. On Vercel and similar hosts its order file would be lost, so move orders to a hosted database first.
+The [Pulse](pulse/README.md) and [Velora](velora/README.md) READMEs have the steps.
 
 In all three, set the app's folder as the project root on the host.
 
@@ -164,7 +167,7 @@ From well-known public repositories ([sources, versions and licences](.claude/sk
 
 - **The map is blank or says it's unavailable:** street tiles come from `tiles.openfreemap.org`, so check that your network allows it. Pins still show without them.
 - **The map area stays empty after an install with `--ignore-scripts`:** run `node scripts/copy-maplibre.mjs` in the app folder.
-- **Velora fails with `node:sqlite` not found:** update Node to 22.13 or later. The "SQLite is an experimental feature" warning is expected.
+- **Velora says it can't take orders:** its database isn't connected. See [its README](velora/README.md#deploying).
 - **Velora orders stay on "Waiting for Stripe":** the webhook isn't arriving. Run `stripe listen` as described in its README.
 - **Pulse still says demo mode after adding keys:** both variables must be set, then restart or rebuild.
 
