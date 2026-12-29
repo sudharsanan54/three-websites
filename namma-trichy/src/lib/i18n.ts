@@ -11,9 +11,12 @@ export const ui = {
   places: { en: "Places", ta: "இடங்கள்" },
   timeline: { en: "Timeline", ta: "காலவரிசை" },
   myDay: { en: "My day", ta: "என் நாள்" },
+  now: { en: "in Trichy right now", ta: "திருச்சியில் இப்போது" },
+  pause: { en: "Pause motion", ta: "அசைவை நிறுத்து" },
+  play: { en: "Play motion", ta: "அசைவைத் தொடங்கு" },
   tagline: {
-    en: "Rock, river and temple towns. Pick a place on the map and see where each fact comes from.",
-    ta: "பாறை, ஆறு, கோயில் நகரங்கள். வரைபடத்தில் ஓர் இடத்தைத் தேர்ந்தெடுங்கள்; ஒவ்வொரு தகவலின் ஆதாரத்தையும் பாருங்கள்.",
+    en: "Rock, river and temple towns. Pick a place and see where each fact comes from.",
+    ta: "பாறை, ஆறு, கோயில் நகரங்கள். ஓர் இடத்தைத் தேர்ந்தெடுங்கள்; ஒவ்வொரு தகவலின் ஆதாரத்தையும் பாருங்கள்.",
   },
   all: { en: "All", ta: "அனைத்தும்" },
   filter: { en: "Show", ta: "காட்டு" },
@@ -48,8 +51,8 @@ export const ui = {
   mapOffline: { en: "Street map unavailable. The pins are still in the right places.", ta: "தெரு வரைபடம் கிடைக்கவில்லை. குறிகள் சரியான இடத்தில் உள்ளன." },
   mapFailed: { en: "This browser can't draw the map. Use the list instead.", ta: "இந்த உலாவியில் வரைபடம் இயங்கவில்லை. பட்டியலைப் பயன்படுத்துங்கள்." },
   footer: {
-    en: "Check opening hours and entry rules with each place before you go.",
-    ta: "செல்வதற்கு முன் திறக்கும் நேரத்தையும் நுழைவு விதிகளையும் சரிபார்க்கவும்.",
+    en: "Check opening hours and entry rules with each place before you go. The drawings are illustrations, not exact views.",
+    ta: "செல்வதற்கு முன் திறக்கும் நேரத்தையும் நுழைவு விதிகளையும் சரிபார்க்கவும். ஓவியங்கள் கற்பனை வடிவங்கள்; துல்லியமானவை அல்ல.",
   },
   notFound: { en: "We can't find that page", ta: "அந்தப் பக்கம் கிடைக்கவில்லை" },
   kinds: {

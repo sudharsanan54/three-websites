@@ -31,6 +31,7 @@ There is no root package, so run every command inside an app folder.
 
 ![Pulse: the whole frame turns orange while your location is shared, with a chat beside a street map](docs/images/pulse.jpg)
 
+- A home screen with each chat's last message and who is on the map
 - Conversations you join with an invite code, with online status and typing indicators
 - Location sharing for 15 minutes, 1 hour or 8 hours, with an orange frame and a Stop button in view the whole time
 - Supabase for accounts, messages and realtime, with row-level security on every table
@@ -54,11 +55,12 @@ Without a Stripe key it places **demo orders**, labelled as such, and takes no p
 
 ### Namma Trichy
 
-![Namma Trichy: a yellow station board above a map with Srirangam selected](docs/images/namma-trichy.jpg)
+![Namma Trichy: a drawn riverside with the Srirangam tower, the Rockfort and a train crossing the Kaveri](docs/images/namma-trichy.jpg)
 
-- Headings like Tamil Nadu station boards, always in English and Tamil
+- An animated riverside whose sky follows the time in Trichy, with a button to pause all motion
+- A drawing and a colour for every place, on every page, in English and Tamil
 - Nine places on a map, with search and filters
-- A timeline from the 3rd century BCE to 1994, drawn as a railway line
+- A timeline from the 3rd century BCE to 1994, drawn along the Kaveri
 - A day planner that puts nearby stops together
 - A source link on every fact, with labels for traditions and disagreements
 
@@ -109,7 +111,7 @@ three-websites/
 │   └── src/lib/               catalogue, orders, Stripe
 ├── namma-trichy/
 │   ├── src/app/[lang]/        pages in English and Tamil
-│   ├── src/components/        map, planner, station boards
+│   ├── src/components/        map, planner, drawings
 │   └── src/data/              places, timeline and sources
 ├── docs/images/               screenshots for this page
 ├── .claude/skills/            instructions for Claude Code

@@ -17,7 +17,9 @@ Everything is in `src/data`:
 - `places.ts`: each place, its map position, and its claims
 - `timeline.ts`: dated entries
 
-Every claim needs English, Tamil, a source, and a certainty: `stated`, `tradition` or `disputed`. The last two are labelled on the page. Tests fail if a translation or source is missing.
+Every place also needs a colour and a drawing in `src/components/art.tsx`. They are illustrations, and the footer says so.
+
+Every claim needs English, Tamil, a source, and a certainty: `stated`, `tradition` or `disputed`. The last two are labelled on the page. Tests fail if a translation, source or drawing is missing, or if text would be hard to read on a colour.
 
 ## Known limits
 

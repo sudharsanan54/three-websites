@@ -33,7 +33,8 @@ export interface Backend {
   join(code: string): Promise<string>;
   leave(conversationId: string): Promise<void>;
   members(conversationId: string): Promise<Profile[]>;
-  messages(conversationId: string): Promise<Message[]>;
+  /** The newest messages, in no particular order. */
+  messages(conversationId: string, limit?: number): Promise<Message[]>;
   send(message: Message): Promise<void>;
   /** Only shares that are on and unexpired. */
   shares(conversationId: string): Promise<Share[]>;

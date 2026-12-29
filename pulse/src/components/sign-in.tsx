@@ -34,13 +34,15 @@ export function SignIn() {
   return (
     <main
       data-live={on}
-      className="frame grid flex-1 gap-10 px-5 py-8 md:px-12 lg:grid-cols-[1fr_24rem] lg:items-center lg:gap-16"
+      className="frame grid flex-1 gap-10 px-5 py-8 md:px-12 lg:grid-cols-[1fr_24rem] lg:grid-rows-[1fr_auto_1fr] lg:gap-x-16"
     >
-      <div>
+      <div className="lg:self-end">
         <p className="text-2xl font-black">Pulse</p>
-        <h1 className="mt-6 max-w-[17ch] text-4xl font-black leading-[1.05] tracking-tight md:text-6xl">
+        <h1 className="mt-4 md:mt-6 max-w-[17ch] text-4xl font-black leading-[1.05] tracking-tight md:text-6xl">
           Chat with your group. Show where you are only when you choose.
         </h1>
+      </div>
+      <div className="max-lg:order-last lg:row-start-2">
         <button
           type="button"
           role="switch"
@@ -48,7 +50,7 @@ export function SignIn() {
           aria-label="Try the location switch"
           aria-describedby="switch-note"
           onClick={() => setOn(!on)}
-          className="mt-10 block rounded-full text-[clamp(7rem,21vw,15rem)] leading-none"
+          className="block rounded-full text-[clamp(7rem,21vw,15rem)] leading-none"
         >
           <span className="switch" />
         </button>
@@ -59,12 +61,12 @@ export function SignIn() {
         </p>
       </div>
       {sentTo ? (
-        <p role="status" className="rounded-3xl bg-panel p-7 text-lg">
+        <p role="status" className="self-center rounded-3xl bg-panel p-7 text-lg lg:col-start-2 lg:row-span-3 lg:row-start-1">
           Check {sentTo} for a confirmation link, then come back here to sign in.
         </p>
       ) : (
         <form
-          className="space-y-4 rounded-3xl bg-panel p-7"
+          className="space-y-4 self-center rounded-3xl bg-panel p-7 lg:col-start-2 lg:row-span-3 lg:row-start-1"
           onSubmit={(e) => {
             e.preventDefault();
             void submit(new FormData(e.currentTarget));

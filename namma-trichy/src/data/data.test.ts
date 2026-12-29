@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { directionsUrl, distanceKm, nearestOrder } from "@/lib/geo";
 import { ui } from "@/lib/i18n";
+import { ART, BANDS } from "../components/art";
 import { PLACES } from "./places";
 import { SOURCES } from "./sources";
 import { TIMELINE } from "./timeline";
@@ -53,4 +54,21 @@ describe("my day", () => {
     const url = new URL(directionsUrl([{ lat: 1, lng: 2 }, { lat: 3, lng: 4 }, { lat: 5, lng: 6 }]));
     expect(Object.fromEntries(url.searchParams)).toEqual({ api: "1", origin: "1,2", waypoints: "3,4", destination: "5,6" });
   });
+});
+
+it("draws every place, in colours its text can be read on", () => {
+  const light = (hex: string) => {
+    const [r, g, b] = (hex.length === 4 ? hex.replace(/\w/g, "$&$&") : hex)
+      .match(/\w\w/g)!
+      .map((v) => parseInt(v, 16) / 255)
+      .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  for (const { slug } of PLACES) expect(ART[slug], slug).toBeDefined();
+  for (const [bg, on] of [...BANDS, ...Object.values(ART).map((a) => [a.bg, a.on])])
+    expect(contrast(bg, on), bg).toBeGreaterThanOrEqual(4.5);
 });

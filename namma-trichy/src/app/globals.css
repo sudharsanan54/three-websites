@@ -2,31 +2,33 @@
 @import "maplibre-gl/dist/maplibre-gl.css";
 
 @theme inline {
-  /* Hind Madurai draws Tamil and Latin as one family. */
   --font-sans: var(--font-hind), sans-serif;
-  --color-ink: #17150f;
-  --color-muted: #5a564b;
-  --color-line: #cfccc0;
-  --color-platform: #eeede6;
-  --color-board: #ffd000;
-  --color-rail: #14487a;
+  /* A rounded, painted-sign face drawn for Tamil and Latin together. */
+  --font-display: var(--font-baloo), sans-serif;
+  --color-night: #1c1650;
+  --color-muted: #57537a;
+  --color-line: #d9d5ee;
+  --color-gold: #ffc21a;
+  --color-pink: #d81b64;
+  --color-lilac: #f4f0ff;
 }
 
 body {
-  background: var(--color-platform);
-  color: var(--color-ink);
+  background: #fff;
+  color: var(--color-night);
 }
 :lang(ta) {
   line-break: auto;
   overflow-wrap: anywhere;
 }
 h1,
-h2 {
+h2,
+h3 {
   text-wrap: balance;
 }
 :focus-visible {
-  outline: 3px solid var(--color-rail);
-  outline-offset: 2px;
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
 }
 button,
 a {
@@ -38,106 +40,138 @@ button {
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center rounded-md px-5 font-semibold;
+    @apply inline-flex min-h-12 items-center justify-center rounded-full px-6 pt-0.5 font-semibold transition-transform hover:-translate-y-0.5 active:translate-y-0 motion-reduce:transition-none;
   }
   .btn-fill {
-    @apply bg-ink text-white hover:bg-rail;
+    @apply bg-night text-white;
+  }
+  .btn-gold {
+    @apply bg-gold text-night;
   }
   .btn-line {
-    @apply border-2 border-ink hover:bg-white;
-  }
-  .link {
-    @apply text-rail underline underline-offset-4 hover:text-ink;
+    @apply border-2 border-current;
   }
 }
 
-/* A railway station name board: yellow plate, two posts, standing on the platform edge. */
-.board {
-  position: relative;
-  margin-bottom: 3.5rem;
-  border: 5px solid var(--color-ink);
-  border-radius: 1.25rem;
-  background: var(--color-board);
+/* The sky over the opening scene. sky.tsx picks one from the time in Trichy. */
+.sky {
+  --ray: #ffffff1f;
+  --disc: #fff0a8;
+  --cloud: #ffffffb0;
+  --far: #7a2a8a;
+  --near: #1a7a4c;
+  --river3: #6fd3e4;
+  --river2: #1595c4;
+  --river1: #0b6fa8;
+  background: linear-gradient(#4a1580, #c2246f 48%, #ff8a3d 80%);
 }
-.board::before,
-.board::after {
-  content: "";
-  position: absolute;
-  top: calc(100% + 5px);
-  width: 1rem;
-  height: 3.5rem;
-  background: var(--color-ink);
+.sky[data-sky="day"] {
+  --ray: #ffffff17;
+  --disc: #ffd84a;
+  --cloud: #ffffffe0;
+  --far: #2c7fb0;
+  --near: #2a9a4e;
+  background: linear-gradient(#0a4fb8, #0b6ec9 45%, #5fd4e8 85%);
 }
-.board::before {
-  left: 12%;
+.sky[data-sky="night"] {
+  --ray: transparent;
+  --disc: #f4f0ff;
+  --cloud: #ffffff26;
+  --far: #2c2372;
+  --near: #10503f;
+  --river3: #3a6fc0;
+  --river2: #23479a;
+  --river1: #182f74;
+  background: linear-gradient(#0d0a33, #2a1f72 60%, #6b2f8f);
 }
-.board::after {
-  right: 12%;
+.stars {
+  opacity: 0.35;
+}
+.sky[data-sky="day"] .stars {
+  display: none;
+}
+.sky[data-sky="night"] .stars {
+  opacity: 1;
 }
 
-/* Two rails on sleepers, running down the left of a list. */
-.track {
-  --rail: linear-gradient(var(--color-ink) 0 0) no-repeat;
-  background:
-    var(--rail) 14px 0 / 4px 100%,
-    var(--rail) 34px 0 / 4px 100%,
-    repeating-linear-gradient(#a39c89 0 9px, transparent 9px 27px) 4px 0 / 44px 100% no-repeat;
+.poster .art {
+  transform-origin: 50% 100%;
+  transition: transform 0.35s cubic-bezier(0.2, 1.6, 0.5, 1);
 }
-.track > li {
-  position: relative;
-  padding-left: 5rem;
+.poster:hover .art,
+.poster:focus-visible .art {
+  transform: scale(1.09);
 }
-.track > li::before {
-  content: attr(data-stop);
-  position: absolute;
-  left: 6px;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 4px solid var(--color-ink);
-  border-radius: 50%;
-  background: var(--color-board);
-  font-weight: 700;
-  line-height: 1;
+@media (prefers-reduced-motion: reduce) {
+  .poster .art {
+    transition: none;
+  }
 }
 
 .pin {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
 }
 .pin i {
-  width: 20px;
-  height: 20px;
-  border: 4px solid var(--color-ink);
-  border-radius: 50%;
-  background: var(--color-board);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  rotate: -45deg;
+  translate: 0 -8px;
+  background: var(--pin);
+  color: var(--on);
+  box-shadow: 0 0 0 1.5px var(--color-night);
+  font: 700 14px/1 var(--font-hind), sans-serif;
+  transition: scale 0.25s cubic-bezier(0.2, 1.8, 0.5, 1);
+}
+/* The point turns; a number inside it must not. */
+.pin b {
+  rotate: 45deg;
 }
 .pin span {
   position: absolute;
-  left: 32px;
+  left: 38px;
+  top: 2px;
   display: none;
   white-space: nowrap;
-  border: 2px solid var(--color-ink);
-  border-radius: 6px;
-  background: var(--color-board);
-  color: var(--color-ink);
-  font: 700 14px/1.2 var(--font-hind), sans-serif;
-  padding: 4px 9px 2px;
+  border-radius: 99px;
+  background: var(--color-night);
+  color: #fff;
+  font: 600 14px/1.2 var(--font-hind), sans-serif;
+  padding: 7px 13px 4px;
 }
 .pin:hover,
 .pin:focus-visible,
 .pin[data-selected="true"] {
   z-index: 2;
 }
+.pin:hover i,
+.pin[data-selected="true"] i {
+  scale: 1.35;
+}
 .pin:hover span,
 .pin:focus-visible span,
 .pin[data-selected="true"] span {
   display: block;
 }
-.pin[data-selected="true"] i {
-  background: var(--color-ink);
+/* On a place's own page its name is already in the heading. */
+.quiet .pin:not(:hover, :focus-visible) span {
+  display: none;
+}
+@media (max-width: 40rem) {
+  .pin {
+    width: 30px;
+    height: 34px;
+  }
+  .pin i {
+    width: 22px;
+    height: 22px;
+    border-width: 2px;
+  }
 }

@@ -1,15 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { getBackend } from "@/lib/backend";
 import { LocationSharer, type SharerState } from "@/lib/location-sharer";
 import { timeLeft } from "@/lib/messages";
 import type { Conversation, Profile, Share } from "@/lib/types";
 import { ChatRoom } from "./chat-room";
+import { ConversationCard } from "./conversation-card";
 import { SignIn } from "./sign-in";
 import { useNow } from "./use-now";
 
 export type Sharing = NonNullable<SharerState> & { conversationId: string };
+
+// The open conversation lives in the address, so the browser's Back button closes it.
+const watchHash = (cb: () => void) => {
+  addEventListener("hashchange", cb);
+  return () => removeEventListener("hashchange", cb);
+};
+const setOpenId = (id: string | null) => {
+  location.hash = id ?? "";
+};
 
 export function PulseApp() {
   // undefined until the browser has checked for a session
@@ -21,8 +31,9 @@ export function PulseApp() {
     <div className="flex h-dvh flex-col">
       {getBackend().mode === "demo" && (
         <p className="bg-petrol px-4 py-2 text-sm text-white">
-          <strong>Demo mode.</strong> Supabase isn&apos;t connected, so everything stays in this
-          browser. Open a second tab to chat as someone else.
+          <strong>Demo mode.</strong>{" "}
+          <span className="max-md:hidden">Supabase isn&apos;t connected, so everything stays in this browser. </span>
+          Open a second tab to chat as someone else.
         </p>
       )}
       {me ? <Workspace key={me.id} me={me} /> : <SignIn />}
@@ -33,7 +44,7 @@ export function PulseApp() {
 function Workspace({ me }: { me: Profile }) {
   const backend = getBackend();
   const [conversations, setConversations] = useState<Conversation[]>();
-  const [openId, setOpenId] = useState<string | null>(null);
+  const openId = useSyncExternalStore(watchHash, () => location.hash.slice(1), () => "");
   const [error, setError] = useState("");
   const [sharing, setSharing] = useState<Sharing | null>(null);
   const [locationNote, setLocationNote] = useState("");
@@ -100,18 +111,26 @@ function Workspace({ me }: { me: Profile }) {
 
   const left = !sharing && leftover && Date.parse(leftover.expiresAt) > now ? leftover : null;
   const visible = sharing ?? left;
+  const live = !!visible;
+  // The phone's own status bar turns orange too.
+  useEffect(() => {
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", live ? "#ff8a1f" : "#e4eaec");
+  }, [live]);
   const current = conversations?.find((c) => c.id === openId);
   const sharedWith = conversations?.find((c) => c.id === visible?.conversationId);
 
   return (
-    <div data-live={!!visible} className="frame flex min-h-0 flex-1 flex-col md:p-2.5 md:pt-0">
+    <div data-live={live} className="frame flex min-h-0 flex-1 flex-col md:p-2.5 md:pt-0">
       <div className="flex min-h-14 flex-wrap items-center gap-x-5 gap-y-1 px-4 py-1.5 md:px-3">
-        <p className="text-xl font-black">Pulse</p>
+        <p className={`text-xl font-black ${live ? "max-md:hidden" : ""}`}>Pulse</p>
         <p role="status" className="min-w-0 flex-1 text-sm leading-snug md:text-base">
           {sharing ? (
             <>
               <strong>{sharing.confirmed ? "Your location is on." : "Finding your location."}</strong>{" "}
-              Shared with everyone in {sharedWith?.title}. {timeLeft(sharing.expiresAt, now)}.
+              <span className="max-md:hidden">Shared with everyone in </span>
+              {sharedWith?.title}. {timeLeft(sharing.expiresAt, now)}.
             </>
           ) : left ? (
             <>
@@ -146,6 +165,8 @@ function Workspace({ me }: { me: Profile }) {
             await reload();
           }}
         />
+      ) : !conversations && openId && !error ? (
+        <main className="flex-1 bg-panel md:rounded-2xl" />
       ) : (
         <main className="min-h-0 flex-1 overflow-y-auto bg-panel px-5 py-8 md:rounded-2xl md:px-12 md:py-12">
           <div className="mx-auto grid max-w-5xl gap-12 lg:grid-cols-[1fr_20rem]">
@@ -159,16 +180,13 @@ function Workspace({ me }: { me: Profile }) {
               )}
               <nav aria-label="Conversations" className="mt-8 space-y-2">
                 {conversations?.map((c) => (
-                  <button
+                  <ConversationCard
                     key={c.id}
-                    onClick={() => setOpenId(c.id)}
-                    className="flex min-h-20 w-full items-center justify-between gap-4 rounded-2xl bg-paper px-6 text-left text-2xl font-bold hover:bg-petrol hover:text-white"
-                  >
-                    <span className="min-w-0 truncate">{c.title}</span>
-                    {visible?.conversationId === c.id && (
-                      <span className="rounded-lg bg-live px-2.5 py-1 text-sm text-ink">Location on</span>
-                    )}
-                  </button>
+                    me={me}
+                    conversation={c}
+                    mine={visible?.conversationId === c.id}
+                    onOpen={() => setOpenId(c.id)}
+                  />
                 ))}
               </nav>
             </section>

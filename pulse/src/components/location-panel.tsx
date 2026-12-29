@@ -18,6 +18,7 @@ const DURATIONS = [
 
 export function LocationPanel({
   className,
+  open,
   me,
   conversationId,
   shares,
@@ -26,9 +27,10 @@ export function LocationPanel({
   nameOf,
   onStart,
   onStop,
-  onClose,
 }: {
   className: string;
+  /** Someone is on the map, so it gets most of the screen. */
+  open: boolean;
   me: Profile;
   conversationId: string;
   shares: Share[];
@@ -37,7 +39,6 @@ export function LocationPanel({
   nameOf(userId: string): string;
   onStart(minutes: number): void;
   onStop(): Promise<void>;
-  onClose(): void;
 }) {
   const [minutes, setMinutes] = useState(15);
   const [error, setError] = useState("");
@@ -63,12 +64,9 @@ export function LocationPanel({
   return (
     <section
       aria-label="Live locations"
-      className={`${className} relative min-w-0 flex-1 flex-col overflow-hidden bg-petrol-soft md:rounded-2xl`}
+      className={`${className} relative min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-petrol-soft md:rounded-2xl ${open ? "" : "lg:max-w-[24rem]"}`}
     >
-      <button className="btn m-3 shrink-0 self-start bg-panel lg:hidden" onClick={onClose}>
-        Back to chat
-      </button>
-      <div className="relative min-h-0 flex-1">
+      <div className={open ? "relative min-h-0 flex-1" : "min-h-0 overflow-y-auto max-lg:flex-1"}>
         {active.length ? (
           <LiveMap
             pins={active.map((s) => ({
@@ -80,8 +78,9 @@ export function LocationPanel({
             }))}
           />
         ) : (
-          <div className="flex h-full flex-col justify-center px-6 lg:pb-40 lg:pl-16">
-            <h2 className="max-w-[14ch] text-4xl font-black leading-[1.05] tracking-tight xl:text-6xl">
+          <div className="p-6">
+            <span aria-hidden className="radar mb-6 mt-2 size-24" />
+            <h2 className="max-w-[14ch] text-4xl font-black leading-[1.05] tracking-tight">
               Nobody is on the map.
             </h2>
             <p className="mt-4 max-w-[38ch] text-lg">
@@ -90,7 +89,7 @@ export function LocationPanel({
           </div>
         )}
       </div>
-      <div className="max-h-[60%] shrink-0 space-y-4 overflow-y-auto bg-panel p-5 lg:absolute lg:bottom-4 lg:left-4 lg:w-[25rem] lg:rounded-2xl">
+      <div className={`max-h-[60%] shrink-0 space-y-4 overflow-y-auto bg-panel p-5 lg:rounded-2xl ${open ? "lg:absolute lg:bottom-4 lg:left-4 lg:w-[25rem]" : "lg:mx-3 lg:mb-3"}`}>
         {active.length > 0 && (
           <ul className="space-y-2">
             {active.map((s) => (

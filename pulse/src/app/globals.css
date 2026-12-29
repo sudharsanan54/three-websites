@@ -102,6 +102,38 @@ button:disabled {
   }
 }
 
+/* Rings that widen from a point: the map waiting for somebody. */
+.radar {
+  position: relative;
+  display: block;
+}
+.radar::before,
+.radar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--color-petrol);
+  border-radius: 50%;
+}
+.radar::after {
+  transform: scale(0.3);
+  background: var(--color-petrol);
+}
+@keyframes ring {
+  from { transform: scale(0.3); opacity: 1; }
+  to { transform: scale(1.15); opacity: 0; }
+}
+@keyframes arrive {
+  from { transform: translateY(14px) scale(0.94); opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .radar::before { animation: ring 1.6s ease-out 3; }
+  .from-me,
+  .from-them { animation: arrive 0.24s cubic-bezier(0.2, 1.4, 0.5, 1); transform-origin: 0 100%; }
+  .from-me { transform-origin: 100% 100%; }
+  .sheet:popover-open { animation: arrive 0.2s ease-out; }
+}
+
 .pin {
   border: 2px solid #fff;
   border-radius: 12px 12px 12px 0;

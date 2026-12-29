@@ -6,6 +6,7 @@ import { MAX_PER_LINE, cartTotal } from "@/lib/cart";
 import { STRAPS, findWatch, formatPrice } from "@/lib/catalogue";
 import { setQuantity, useCart } from "./use-cart";
 import { WatchFace } from "./watch-face";
+import { WatchRow } from "./watch-row";
 
 export function CartView({ demo, cancelled }: { demo: boolean; cancelled: boolean }) {
   const lines = useCart();
@@ -35,7 +36,8 @@ export function CartView({ demo, cancelled }: { demo: boolean; cancelled: boolea
     return (
       <div className="px-5 py-16 md:px-10">
         <h1 className="font-display text-5xl md:text-7xl">Your bag is empty</h1>
-        <Link href="/#watches" className="btn mt-8">See the watches</Link>
+        <p className="mb-10 mt-4 text-lg">Pick a watch to choose its strap.</p>
+        <WatchRow />
       </div>
     );
 

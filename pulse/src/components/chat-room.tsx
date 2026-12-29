@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { getBackend } from "@/lib/backend";
 import { mergeMessages } from "@/lib/messages";
 import type { Conversation, Message, Profile, Room, Share } from "@/lib/types";
+import { Avatar } from "./avatar";
 import { LocationPanel } from "./location-panel";
 import type { Sharing } from "./pulse-app";
 
@@ -33,6 +34,7 @@ export function ChatRoom({ me, conversation, onBack, onLeave, noteShares, ...loc
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
   const [showMap, setShowMap] = useState(false);
+  const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (shares) noteShares(id, shares);
   }, [id, shares, noteShares]);
@@ -119,8 +121,20 @@ export function ChatRoom({ me, conversation, onBack, onLeave, noteShares, ...loc
   const others = online.filter((u) => u !== me.id && members.some((m) => m.id === u));
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 gap-2.5">
-      <main className={`${showMap ? "hidden lg:flex" : "flex"} min-w-0 flex-1 flex-col bg-panel md:rounded-2xl lg:max-w-[32rem]`}>
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row lg:gap-2.5">
+      <div role="group" aria-label="View" className="flex gap-1 px-2 pb-2 lg:hidden">
+        {[false, true].map((map) => (
+          <button
+            key={String(map)}
+            aria-pressed={showMap === map}
+            onClick={() => setShowMap(map)}
+            className="min-h-11 flex-1 rounded-xl font-semibold hover:bg-panel/50 aria-pressed:bg-panel"
+          >
+            {map ? `Map${shares?.length ? ` (${shares.length})` : ""}` : "Chat"}
+          </button>
+        ))}
+      </div>
+      <main className={`${showMap ? "hidden lg:flex" : "flex"} min-w-0 flex-1 flex-col bg-panel [--gutter:max(1rem,calc(50%-23rem))] md:rounded-2xl ${shares?.length ? "lg:max-w-[32rem]" : ""}`}>
         <header className="flex items-center gap-2 border-b border-line px-3 py-3 md:px-5">
           <button className="btn btn-quiet" onClick={onBack}>
             Back
@@ -131,23 +145,54 @@ export function ChatRoom({ me, conversation, onBack, onLeave, noteShares, ...loc
               {others.length ? `${others.map(nameOf).join(", ")} online` : "No one else is online"}
             </p>
           </div>
-          <button className="btn btn-quiet lg:hidden" onClick={() => setShowMap(true)}>
-            Map{!!shares?.length && ` (${shares.length})`}
+          <button className="btn btn-quiet" popoverTarget="details">
+            Details
           </button>
-          <details className="relative">
-            <summary className="btn btn-quiet cursor-pointer list-none">Details</summary>
-            <div className="absolute right-0 z-10 mt-2 w-72 space-y-4 rounded-2xl border border-muted bg-panel p-5">
-              <p className="text-sm">
-                Invite code
-                <code className="mt-1 block select-all break-all rounded-lg bg-paper p-2.5 text-base">
+          {/* A native popover closes on Escape or a click outside by itself. */}
+          <div
+            id="details"
+            popover="auto"
+            role="dialog"
+            aria-labelledby="details-title"
+            className="sheet m-auto w-[min(26rem,calc(100vw-2rem))] rounded-2xl bg-panel p-6 text-ink backdrop:bg-ink/50"
+          >
+            <div className="space-y-6">
+              <div className="flex items-start justify-between gap-4">
+                <h2 id="details-title" className="min-w-0 break-words text-2xl font-extrabold">{conversation.title}</h2>
+                <button className="btn btn-quiet" popoverTarget="details" popoverTargetAction="hide">
+                  Close
+                </button>
+              </div>
+              <div>
+                <h3 className="font-semibold">Invite code</h3>
+                <code className="mt-1 block select-all break-all rounded-lg bg-paper p-3">
                   {conversation.inviteCode}
                 </code>
-                <span className="text-muted">Anyone with this code can join and read the history.</span>
-              </p>
-              <p className="text-sm">
-                Members
-                <span className="block text-muted">{members.map((m) => m.name).join(", ")}</span>
-              </p>
+                <p className="mt-2 text-sm text-muted">Anyone with this code can join and read the history.</p>
+                <button
+                  className="btn btn-primary mt-3 w-full"
+                  onClick={() =>
+                    navigator.clipboard.writeText(conversation.inviteCode).then(
+                      () => setCopied(true),
+                      () => {}, // blocked: the code above can still be selected
+                    )
+                  }
+                >
+                  {copied ? "Copied" : "Copy invite code"}
+                </button>
+              </div>
+              <div>
+                <h3 className="font-semibold">Members</h3>
+                <ul className="mt-1 max-h-40 overflow-y-auto overscroll-contain">
+                  {members.map((m) => (
+                    <li key={m.id} className="flex items-center gap-3 py-1">
+                      <Avatar {...m} online={online.includes(m.id)} />
+                      <span className="min-w-0 flex-1 truncate">{m.id === me.id ? `${m.name} (you)` : m.name}</span>
+                      {online.includes(m.id) && <span className="text-muted">Online</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
               <button
                 className="btn w-full border border-error text-error"
                 onClick={() => {
@@ -158,7 +203,7 @@ export function ChatRoom({ me, conversation, onBack, onLeave, noteShares, ...loc
                 Leave conversation
               </button>
             </div>
-          </details>
+          </div>
         </header>
 
         {(!connected || error) && (
@@ -171,7 +216,7 @@ export function ChatRoom({ me, conversation, onBack, onLeave, noteShares, ...loc
           ref={list}
           aria-live="polite"
           aria-label="Messages"
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 md:px-5"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--gutter) py-5 [scrollbar-gutter:stable]"
           onScroll={(e) => {
             const el = e.currentTarget;
             pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
@@ -184,7 +229,12 @@ export function ChatRoom({ me, conversation, onBack, onLeave, noteShares, ...loc
             const mine = m.senderId === me.id;
             const first = messages[i - 1]?.senderId !== m.senderId;
             return (
-              <li key={m.id} className={`flex flex-col ${mine ? "items-end" : "items-start"} ${first ? "mt-4" : "mt-1"}`}>
+              <li key={m.id} className={`relative flex flex-col ${mine ? "from-me items-end" : "from-them items-start pl-12"} ${first ? "mt-5" : "mt-1"}`}>
+                {first && !mine && (
+                  <span className="absolute left-0 top-0.5">
+                    <Avatar id={m.senderId} name={nameOf(m.senderId)} online={online.includes(m.senderId)} />
+                  </span>
+                )}
                 {first && (
                   <p className="mb-1 text-sm text-muted">
                     {!mine && <span className="font-semibold text-ink">{nameOf(m.senderId)} </span>}
@@ -206,11 +256,11 @@ export function ChatRoom({ me, conversation, onBack, onLeave, noteShares, ...loc
           })}
         </ol>
 
-        <p className="h-6 px-5 text-sm text-muted" aria-live="polite">
+        <p className="h-6 px-(--gutter) text-sm text-muted" aria-live="polite">
           {typing && `${nameOf(typing)} is typing…`}
         </p>
         <form
-          className="flex items-end gap-2 px-3 pb-3 md:px-5 md:pb-5"
+          className="flex items-end gap-2 px-(--gutter) pb-3 md:pb-5"
           onSubmit={(e) => {
             e.preventDefault();
             submit();
@@ -220,7 +270,7 @@ export function ChatRoom({ me, conversation, onBack, onLeave, noteShares, ...loc
             aria-label="Message"
             name="message"
             autoComplete="off"
-            placeholder="Write a message"
+            placeholder="Write a message…"
             rows={1}
             maxLength={4000}
             value={draft}
@@ -249,9 +299,9 @@ export function ChatRoom({ me, conversation, onBack, onLeave, noteShares, ...loc
         className={showMap ? "flex" : "hidden lg:flex"}
         me={me}
         conversationId={id}
+        open={!!shares?.length}
         shares={shares ?? []}
         nameOf={nameOf}
-        onClose={() => setShowMap(false)}
       />
     </div>
   );
